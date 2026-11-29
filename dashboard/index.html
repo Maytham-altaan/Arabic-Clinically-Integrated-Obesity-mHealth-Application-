@@ -1,0 +1,925 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
+</head>
+<body>
+<title>Mizan Clinical Console</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Reem+Kufi:wght@500;600;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: a glazed-brick header band over a clinical ledger. Thin rules, square-ish panels, severity encoded as left stripes and chips. */
+:root{
+  --ground:#ECEFF3; --panel:#FBFCFD; --sunk:#E2E7EE; --ink:#13203A; --ink-2:#4C586E; --ink-3:#77829A; --rule:#D2D9E3;
+  --lapis:#1E3C8C; --on-lapis:#FFFFFF; --glaze:#127A79; --ochre:#A8740F;
+  --emer:#B3261E; --emer-bg:#FBE8E5; --prio:#9E5800; --prio-bg:#FCEFD9; --rout:#2B684C; --rout-bg:#E1F0E7; --gate:#1E3C8C; --gate-bg:#E2E8F7;
+  --band:#1A3478; --band-ink:#F2D489; --band-soft:#C9D4F2;
+  --f-kufi:"Reem Kufi","IBM Plex Sans Arabic",system-ui,sans-serif;
+  --f-text:"IBM Plex Sans Arabic",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --f-mono:"IBM Plex Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
+  --r:3px;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --ground:#0A1120; --panel:#111A2E; --sunk:#0C1426; --ink:#E5EAF3; --ink-2:#A6B0C3; --ink-3:#7D889D; --rule:#243152;
+  --lapis:#8FA9F6; --on-lapis:#0A1120; --glaze:#4CC3BD; --ochre:#E3B650;
+  --emer:#FF7B6C; --emer-bg:#3A1714; --prio:#F4A742; --prio-bg:#38290F; --rout:#66C994; --rout-bg:#11301F; --gate:#8FA9F6; --gate-bg:#18254A;
+  --band:#132862; --band-ink:#F2D489; --band-soft:#AEBDE8; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --ground:#0A1120; --panel:#111A2E; --sunk:#0C1426; --ink:#E5EAF3; --ink-2:#A6B0C3; --ink-3:#7D889D; --rule:#243152;
+  --lapis:#8FA9F6; --on-lapis:#0A1120; --glaze:#4CC3BD; --ochre:#E3B650;
+  --emer:#FF7B6C; --emer-bg:#3A1714; --prio:#F4A742; --prio-bg:#38290F; --rout:#66C994; --rout-bg:#11301F; --gate:#8FA9F6; --gate-bg:#18254A;
+  --band:#132862; --band-ink:#F2D489; --band-soft:#AEBDE8; color-scheme:dark}
+
+*{box-sizing:border-box}
+body{background:var(--ground);color:var(--ink);font-family:var(--f-text);font-size:14px;line-height:1.5}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:30;background:var(--band)}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--glaze);outline-offset:2px}
+h1,h2,h3{text-wrap:balance;margin:0}
+.num{font-variant-numeric:tabular-nums}
+.mono{font-family:var(--f-mono)}
+.wrap{max-width:1340px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+
+/* Header band: Babylonian glazed brick */
+.band{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background-color:var(--band);
+  background-image:radial-gradient(120% 140% at 15% -20%,rgba(255,255,255,.16),transparent 55%),
+  url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='26'%3E%3Cpath d='M0 .5H56M0 13.5H56M.5 0V13M28.5 13V26' stroke='%23ffffff' stroke-opacity='.11'/%3E%3C/svg%3E");
+  color:#fff;border-bottom:3px solid var(--band-ink)}
+.band-in{display:flex;flex-wrap:wrap;align-items:center;gap:10px 22px;padding-block:12px 0}
+.brand{display:flex;align-items:center;gap:12px;min-width:0}
+.brand svg{flex:none}
+.brand-t{display:flex;flex-direction:column;line-height:1.1}
+.brand-t b{font-family:var(--f-kufi);font-weight:700;font-size:22px;color:var(--band-ink);letter-spacing:.02em}
+.brand-t span{font-size:11.5px;color:var(--band-soft);letter-spacing:.04em}
+.band-tools{margin-inline-start:auto;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.clock{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--band-soft)}
+.clock select{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.28);color:#fff;border-radius:var(--r);padding:5px 8px;font-size:12.5px}
+.clock select option{color:#13203A;background:#fff}
+.synth{font-size:11px;letter-spacing:.08em;text-transform:uppercase;border:1px dashed var(--band-ink);color:var(--band-ink);padding:3px 8px;border-radius:2px}
+nav.tabs{flex-basis:100%;display:flex;gap:2px;overflow-x:auto;scrollbar-width:none;margin-top:4px}
+nav.tabs::-webkit-scrollbar{display:none}
+nav.tabs a{flex:none;color:var(--band-soft);text-decoration:none;padding:9px 14px 10px;font-weight:500;font-size:13.5px;border-radius:var(--r) var(--r) 0 0;display:flex;gap:7px;align-items:baseline}
+nav.tabs a small{font-size:11px;opacity:.75}
+nav.tabs a:hover{color:#fff;background:rgba(255,255,255,.06)}
+nav.tabs a[aria-current="page"]{color:var(--band);background:var(--band-ink)}
+nav.tabs a[aria-current="page"] small{opacity:.8}
+
+main{padding-block:22px 40px}
+.view-head{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:8px 24px;margin-bottom:18px}
+.view-head h1{font-family:var(--f-kufi);font-weight:600;font-size:26px;letter-spacing:.01em}
+.view-head h1 .ar{font-size:.78em;color:var(--ink-3);margin-inline-start:10px;font-weight:500}
+.view-head p{margin:4px 0 0;color:var(--ink-2);max-width:70ch}
+.eyebrow{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-3);font-weight:600}
+
+.panel{background:var(--panel);border:1px solid var(--rule);border-radius:var(--r);min-width:0}
+.panel-h{display:flex;align-items:baseline;justify-content:space-between;gap:12px;padding:12px 16px;border-bottom:1px solid var(--rule)}
+.panel-h h2{font-size:14.5px;font-weight:600}
+.panel-h .ar{font-weight:500;color:var(--ink-3);font-size:13px}
+.panel-b{padding:14px 16px}
+.grid{display:grid;gap:16px}
+.note{font-size:12px;color:var(--ink-3)}
+
+/* chips */
+.chip{display:inline-flex;align-items:center;gap:6px;font-size:11.5px;font-weight:600;padding:2px 8px;border-radius:2px;white-space:nowrap;letter-spacing:.02em}
+.chip::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}
+.c-emer{color:var(--emer);background:var(--emer-bg)} .c-prio{color:var(--prio);background:var(--prio-bg)}
+.c-rout{color:var(--rout);background:var(--rout-bg)} .c-gate{color:var(--gate);background:var(--gate-bg)}
+.c-mute{color:var(--ink-2);background:var(--sunk)}
+.src{font-family:var(--f-mono);font-size:10.5px;padding:1px 6px;border:1px solid var(--rule);border-radius:2px;color:var(--ink-2);white-space:nowrap}
+.src.v{border-color:var(--glaze);color:var(--glaze)}
+
+/* KPI ledger strip */
+.ledger{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border:1px solid var(--rule);border-radius:var(--r);background:var(--panel)}
+.ledger>div{padding:14px 16px;border-inline-start:1px solid var(--rule);min-width:0}
+.ledger>div:first-child{border-inline-start:0}
+.ledger .k{font-size:11.5px;color:var(--ink-3);letter-spacing:.04em}
+.ledger .v{font-family:var(--f-kufi);font-size:30px;font-weight:600;line-height:1.15;margin-top:2px;font-variant-numeric:tabular-nums}
+.ledger .v small{font-family:var(--f-text);font-size:13px;color:var(--ink-3);font-weight:500;margin-inline-start:4px}
+.ledger .s{font-size:12px;color:var(--ink-2);margin-top:4px;display:flex;gap:6px;flex-wrap:wrap}
+
+/* Overview */
+.ov{display:grid;grid-template-columns:372px minmax(0,1fr);gap:22px;align-items:start}
+.ov-main{display:grid;gap:16px;min-width:0}
+
+/* Phone */
+.phone-wrap{position:sticky;top:120px}
+.phone{width:100%;max-width:372px;margin:0 auto;border:10px solid var(--ink);border-radius:38px;background:var(--panel);overflow:hidden;box-shadow:0 18px 40px -24px rgba(10,20,50,.55)}
+.ph{direction:rtl;font-family:var(--f-text);padding:0 0 0;height:720px;display:flex;flex-direction:column}
+.ph-status{display:flex;justify-content:space-between;padding:10px 20px 4px;font-size:11.5px;color:var(--ink-2)}
+.ph-scroll{flex:1;overflow-y:auto;padding:4px 16px 16px;display:flex;flex-direction:column;gap:12px}
+.ph-hi h3{font-family:var(--f-kufi);font-size:21px;font-weight:600}
+.ph-hi p{margin:2px 0 0;font-size:11.5px;color:var(--ink-3)}
+.ph-card{border:1px solid var(--rule);border-radius:14px;padding:12px;background:var(--panel)}
+.ph-card h4{margin:0 0 8px;font-size:13px;font-weight:600;display:flex;justify-content:space-between;align-items:baseline}
+.ph-card h4 span{font-weight:500;color:var(--ink-3);font-size:11.5px}
+.gate-ok{display:flex;gap:10px;align-items:center;background:var(--rout-bg);color:var(--rout);border-radius:12px;padding:9px 12px;font-size:12.5px;font-weight:600}
+.gate-ok svg{flex:none}
+.kbar{height:10px;border-radius:5px;background:var(--sunk);overflow:hidden;display:flex}
+.kbar i{display:block;height:100%}
+.macro{display:flex;gap:12px;font-size:11px;color:var(--ink-2);margin-top:8px}
+.macro b{display:inline-block;width:8px;height:8px;border-radius:2px;margin-inline-end:4px;vertical-align:middle}
+.cups{display:flex;gap:6px;flex-wrap:wrap}
+.cup{width:28px;height:36px;border:0;background:none;padding:0;cursor:pointer}
+.cup path{transition:fill .2s}
+.meal{display:flex;justify-content:space-between;gap:8px;font-size:12.5px;padding:6px 0;border-top:1px dashed var(--rule)}
+.meal:first-of-type{border-top:0}
+.meal span:last-child{color:var(--ink-3);white-space:nowrap}
+.task{display:flex;gap:10px;align-items:center;padding:7px 0;border-top:1px dashed var(--rule);font-size:12.5px;cursor:pointer;width:100%;background:none;border-left:0;border-right:0;border-bottom:0;text-align:right}
+.task:first-of-type{border-top:0}
+.tick{width:20px;height:20px;border-radius:6px;border:1.5px solid var(--ink-3);flex:none;display:grid;place-items:center}
+.task[aria-pressed="true"] .tick{background:var(--glaze);border-color:var(--glaze)}
+.task[aria-pressed="true"] .tl{color:var(--ink-3);text-decoration:line-through}
+.task .pt{margin-inline-start:auto;font-size:11px;color:var(--ochre);font-weight:600}
+.pts{display:flex;align-items:center;gap:12px}
+.pts .star{flex:none}
+.pts b{font-family:var(--f-kufi);font-size:24px}
+.ph-msg{background:var(--lapis);color:var(--on-lapis);border:0;border-radius:12px;padding:11px 12px;width:100%;text-align:right;cursor:pointer;font-weight:600;font-size:13px}
+.ph-msg small{display:block;font-weight:400;font-size:11px;opacity:.85;margin-top:2px}
+.ph-warn{font-size:11px;color:var(--emer);line-height:1.5}
+.ph-nav{display:flex;justify-content:space-around;border-top:1px solid var(--rule);padding:8px 4px 12px;font-size:10.5px;color:var(--ink-3)}
+.ph-nav span{display:flex;flex-direction:column;align-items:center;gap:3px}
+.ph-nav span.on{color:var(--lapis);font-weight:600}
+.toast{font-size:11px;color:var(--ochre);min-height:16px}
+
+/* Week strip */
+.week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
+.day{display:flex;flex-direction:column;gap:6px;align-items:stretch}
+.day .bar{position:relative;height:120px;background:var(--sunk);border-radius:2px}
+.day .svc{position:absolute;inset-inline:0;background:var(--glaze);opacity:.85;border-radius:1px}
+.day .now{position:absolute;inset-inline:-3px;height:2px;background:var(--ochre)}
+.day .now::after{content:"";position:absolute;inset-inline-end:-2px;top:-3px;width:8px;height:8px;border-radius:50%;background:var(--ochre)}
+.day .lbl{text-align:center;font-size:11.5px;color:var(--ink-2)}
+.day .lbl b{display:block;font-family:var(--f-kufi);font-weight:600;color:var(--ink)}
+.day.off .lbl b{color:var(--ink-3)}
+
+/* Queue */
+.q-grid{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:16px;align-items:start}
+.q-filter{display:flex;gap:6px;flex-wrap:wrap;padding:10px 16px;border-bottom:1px solid var(--rule)}
+.q-filter button{border:1px solid var(--rule);background:transparent;border-radius:2px;padding:4px 10px;font-size:12px;cursor:pointer;color:var(--ink-2)}
+.q-filter button[aria-pressed="true"]{background:var(--ink);color:var(--panel);border-color:var(--ink)}
+.qi{display:grid;grid-template-columns:4px minmax(0,1fr) auto;gap:0 12px;width:100%;text-align:start;background:none;border:0;border-bottom:1px solid var(--rule);padding:0;cursor:pointer}
+.qi:hover{background:var(--sunk)}
+.qi[aria-current="true"]{background:var(--sunk)}
+.qi .stripe{grid-row:1/3;grid-column:1}
+.qi .t{grid-column:2;grid-row:1;padding:11px 0 2px;font-weight:600;font-size:13.5px;min-width:0}
+.qi .m{grid-column:2;grid-row:2;padding:0 0 11px;font-size:12px;color:var(--ink-3);display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.qi .r{grid-column:3;grid-row:1/3;padding:11px 14px 11px 0;text-align:end;font-size:12px;display:flex;flex-direction:column;gap:4px;align-items:flex-end;justify-content:center}
+.st-emer{background:var(--emer)} .st-prio{background:var(--prio)} .st-rout{background:var(--rout)} .st-gate{background:var(--gate)}
+.due{font-family:var(--f-mono);font-size:11.5px;color:var(--ink-2)}
+.due.late{color:var(--emer);font-weight:500}
+.due.soon{color:var(--prio);font-weight:500}
+.done-tag{font-size:11px;color:var(--rout);font-weight:600}
+.dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 16px;font-size:13px;margin:0}
+.dl dt{color:var(--ink-3)} .dl dd{margin:0}
+.box{border:1px solid var(--rule);border-radius:var(--r);padding:10px 12px;font-size:13px}
+.box.emer{border-color:var(--emer);background:var(--emer-bg)}
+.box h3{font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-3);font-weight:600;margin-bottom:4px}
+.vals{width:100%;border-collapse:collapse;font-size:12.5px}
+.vals td,.vals th{padding:6px 4px;border-bottom:1px solid var(--rule);text-align:start}
+.vals th{font-size:11px;color:var(--ink-3);font-weight:600;letter-spacing:.04em}
+.actions{display:flex;gap:8px;flex-wrap:wrap}
+.btn{border:1px solid var(--ink);background:transparent;padding:6px 12px;border-radius:var(--r);cursor:pointer;font-size:12.5px;font-weight:600}
+.btn:hover{background:var(--sunk)}
+.btn.pri{background:var(--lapis);color:var(--on-lapis);border-color:var(--lapis)}
+.btn.pri:hover{filter:brightness(1.08)}
+textarea{width:100%;min-height:62px;border:1px solid var(--rule);border-radius:var(--r);background:var(--ground);padding:8px;resize:vertical}
+.audit{list-style:none;margin:0;padding:0;font-size:12px}
+.audit li{padding:5px 0;border-top:1px dashed var(--rule);display:flex;gap:10px}
+.audit li:first-child{border-top:0}
+.audit time{font-family:var(--f-mono);color:var(--ink-3);flex:none;font-size:11px;padding-top:1px}
+
+/* Safety engine */
+.se{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;align-items:start}
+.form{display:grid;gap:10px}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.fld{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--ink-2);min-width:0}
+.fld input,.fld select{border:1px solid var(--rule);background:var(--ground);border-radius:var(--r);padding:6px 8px;font-size:13.5px;width:100%;min-width:0}
+.chk{display:flex;gap:8px;align-items:flex-start;font-size:12.5px;cursor:pointer}
+.chk input{margin-top:3px;accent-color:var(--glaze)}
+fieldset{border:1px solid var(--rule);border-radius:var(--r);padding:8px 10px 10px;margin:0;display:grid;gap:6px}
+legend{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-3);font-weight:600;padding:0 4px}
+.out{border-top:3px solid var(--ink-3);background:var(--sunk);padding:12px 14px;border-radius:0 0 var(--r) var(--r);display:grid;gap:6px}
+.out.ok{border-top-color:var(--rout)} .out.hold{border-top-color:var(--gate)} .out.emer{border-top-color:var(--emer)} .out.prio{border-top-color:var(--prio)}
+.out .big{font-family:var(--f-kufi);font-size:28px;font-weight:600;line-height:1.1}
+.out .big small{font-family:var(--f-text);font-size:13px;color:var(--ink-3);font-weight:500}
+.out p{margin:0;font-size:12.5px}
+.out ul{margin:0;padding-inline-start:18px;font-size:12.5px}
+
+/* Research */
+.rs{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:16px;align-items:start}
+.scroll-x{overflow-x:auto}
+svg text{font-family:var(--f-text)}
+.phases{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:0;counter-reset:ph}
+.phz{padding:10px 12px 12px;border-inline-start:1px solid var(--rule);position:relative;min-width:0}
+.phz:first-child{border-inline-start:0}
+.phz::before{content:"";position:absolute;top:0;inset-inline:0;height:4px;background:var(--sunk)}
+.phz.done::before{background:var(--glaze)}
+.phz.now::before{background:linear-gradient(90deg,var(--glaze) 50%,var(--sunk) 50%)}
+.phz b{display:block;font-size:12px;color:var(--ink-3);margin-top:6px;letter-spacing:.06em}
+.phz span{font-size:13px;font-weight:600;display:block}
+.phz p{margin:4px 0 0;font-size:11.5px;color:var(--ink-2)}
+.legend{display:flex;gap:12px;flex-wrap:wrap;font-size:11.5px;color:var(--ink-2);align-items:center}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:2px;vertical-align:-2px;margin-inline-end:4px}
+
+/* Food */
+.ladder{display:grid;gap:0}
+.rung{display:grid;grid-template-columns:44px minmax(0,1fr);gap:12px;padding:12px 0;border-top:1px solid var(--rule)}
+.rung:first-child{border-top:0}
+.rung .n{font-family:var(--f-kufi);font-size:26px;font-weight:600;color:var(--lapis);line-height:1}
+.rung h3{font-size:13.5px;font-weight:600}
+.rung p{margin:2px 0 0;font-size:12.5px;color:var(--ink-2)}
+.tbl{width:100%;border-collapse:collapse;font-size:12.5px}
+.tbl th,.tbl td{padding:8px 10px;border-bottom:1px solid var(--rule);text-align:start;vertical-align:top}
+.tbl th{font-size:11px;letter-spacing:.06em;color:var(--ink-3);font-weight:600;background:var(--sunk);white-space:nowrap}
+.tbl td .ar{display:block;font-size:12px;color:var(--ink-3);direction:rtl;text-align:start}
+.rev{display:inline-flex;gap:3px}
+.rev i{width:10px;height:10px;border-radius:50%;border:1.5px solid var(--glaze)}
+.rev i.on{background:var(--glaze)}
+
+/* Governance */
+.gv{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:16px;align-items:start}
+.rbac td.cell{text-align:center}
+.lvl{display:inline-block;font-size:10.5px;font-family:var(--f-mono);padding:2px 6px;border-radius:2px;white-space:nowrap}
+.l-full{background:var(--lapis);color:var(--on-lapis)} .l-part{background:var(--gate-bg);color:var(--gate)} .l-none{color:var(--ink-3)}
+.ctl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 14px;font-size:12.5px;padding:10px 0;border-top:1px solid var(--rule)}
+.ctl:first-child{border-top:0}
+.ctl b{font-size:12.5px}
+.ctl span{color:var(--ink-2)}
+.staff{display:grid;gap:10px}
+.staff div{display:grid;grid-template-columns:34px minmax(0,1fr);gap:10px;align-items:start;font-size:12.5px}
+.staff .ic{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-family:var(--f-kufi);font-weight:700;color:var(--on-lapis);background:var(--lapis)}
+.staff b{display:block;font-size:13px}
+.staff span{color:var(--ink-2)}
+
+footer{border-top:1px solid var(--rule);padding-block:18px 28px;color:var(--ink-3);font-size:12px}
+footer .wrap{display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-between}
+
+@media (max-width:1100px){
+  .ov{grid-template-columns:minmax(0,1fr)}
+  .phone-wrap{position:static}
+  .se{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+  .rs,.gv,.q-grid{grid-template-columns:minmax(0,1fr)}
+  .phases{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .phz:nth-child(4){border-inline-start:0}
+}
+@media (max-width:720px){
+  .ledger{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .ledger>div:nth-child(3){border-inline-start:0}
+  .ledger>div:nth-child(n+3){border-top:1px solid var(--rule)}
+  .se{grid-template-columns:minmax(0,1fr)}
+  .phases{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .phz:nth-child(odd){border-inline-start:0}
+  .phz:nth-child(4){border-inline-start:1px solid var(--rule)}
+  .view-head h1{font-size:22px}
+  .band{position:relative;top:0}
+  .brand-t b{font-size:19px}
+  .ph{height:auto}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+
+<header class="band">
+  <div class="wrap band-in">
+    <div class="brand">
+      <svg width="40" height="40" viewBox="0 0 40 40" aria-hidden="true">
+        <g fill="none" stroke="#F2D489" stroke-width="1.6">
+          <rect x="9" y="9" width="22" height="22"/><rect x="9" y="9" width="22" height="22" transform="rotate(45 20 20)"/>
+        </g>
+        <path d="M13 23h14M20 14v12M15 23l-2-5m2 5l2-5M25 23l-2-5m2 5l2-5" stroke="#F2D489" stroke-width="1.4" fill="none" stroke-linecap="round"/>
+      </svg>
+      <div class="brand-t"><b>ميزان · Mizan</b><span>Clinically integrated obesity care · Blueprint v1.2</span></div>
+    </div>
+    <div class="band-tools">
+      <label class="clock" for="clock">Demo clock (Baghdad)
+        <select id="clock">
+          <option value="sun">Sun 29 Nov · 10:40</option>
+          <option value="thu">Thu 3 Dec · 16:20</option>
+          <option value="fri">Fri 4 Dec · 21:05 (after hours)</option>
+        </select>
+      </label>
+      <span class="synth">Synthetic data</span>
+    </div>
+    <nav class="tabs" aria-label="Sections">
+      <a href="#overview">Overview <small>نظرة عامة</small></a>
+      <a href="#queue">Care queue <small>طابور الرعاية</small></a>
+      <a href="#safety">Safety engine <small>محرك السلامة</small></a>
+      <a href="#research">Research <small>البحث</small></a>
+      <a href="#food">Food data <small>بيانات الغذاء</small></a>
+      <a href="#governance">Governance <small>الحوكمة</small></a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap" id="view" tabindex="-1"></main>
+
+<footer>
+  <div class="wrap">
+    <span>Built from <b>Blueprint v1.2 (October 2026)</b>. Every threshold shown is a proposed prototype rule pending clinical-expert panel review and JEPeM/USM ethics approval.</span>
+    <span>Prototype only · synthetic records · no live participant data</span>
+  </div>
+</footer>
+
+<script>
+(function(){
+"use strict";
+/* ---------- helpers ---------- */
+const $ = (s, r=document) => r.querySelector(s);
+const AR = d => String(d).replace(/[0-9]/g, c => "٠١٢٣٤٥٦٧٨٩"[c]).replace(/,/g,"٬").replace(/\./g,"٫");
+const fmt = n => n.toLocaleString("en-US");
+const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+function mulberry32(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;}}
+const store = {get(k){try{return localStorage.getItem(k)}catch(e){return null}}, set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+
+/* ---------- Baghdad service-window maths (wall clock stored as UTC) ---------- */
+const CLOCKS = { sun: Date.UTC(2026,10,29,10,40), thu: Date.UTC(2026,11,3,16,20), fri: Date.UTC(2026,11,4,21,5) };
+const WORKDAYS = new Set([0,1,2,3,4]); const OPEN = 9*60, CLOSE = 17*60, DAY = 86400000;
+const DAYS = ["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];
+const DAYS_AR = ["الأحد","الاثنين","الثلاثاء","الأربعاء","الخميس","الجمعة","السبت"];
+const mins = t => { const d = new Date(t); return d.getUTCHours()*60 + d.getUTCMinutes(); };
+const dayStart = t => { const d = new Date(t); return Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate()); };
+const isWork = t => WORKDAYS.has(new Date(t).getUTCDay());
+const inWindow = t => isWork(t) && mins(t) >= OPEN && mins(t) < CLOSE;
+function nextOpen(t){
+  if (inWindow(t)) return t;
+  if (isWork(t) && mins(t) < OPEN) return dayStart(t) + OPEN*60000;
+  let ds = dayStart(t) + DAY; while (!isWork(ds)) ds += DAY; return ds + OPEN*60000;
+}
+function addWork(t, m){
+  t = nextOpen(t);
+  for(;;){ const close = dayStart(t) + CLOSE*60000, avail = (close - t)/60000;
+    if (m <= avail) return t + m*60000; m -= avail; t = nextOpen(close); }
+}
+function workBetween(a, b){
+  if (b <= a) return -workBetween(b, a);
+  let m = 0, t = nextOpen(a);
+  while (t < b){ const close = dayStart(t) + CLOSE*60000; m += (Math.min(close, b) - t)/60000; t = nextOpen(close); }
+  return m;
+}
+const sameDayClose = t => dayStart(nextOpen(t)) + CLOSE*60000;
+const hhmm = t => { const d = new Date(t); return String(d.getUTCHours()).padStart(2,"0")+":"+String(d.getUTCMinutes()).padStart(2,"0"); };
+const stamp = t => DAYS[new Date(t).getUTCDay()] + " " + hhmm(t);
+const dur = m => { m = Math.round(Math.abs(m)); const h = Math.floor(m/60), r = m%60; return (h? h+"h ":"") + r + "m"; };
+
+/* ---------- synthetic patients & queue ---------- */
+const P = {
+ "P-0219":{sex:"M",age:54,bmi:37.8,meds:"Amlodipine 10 mg OD",cond:"Hypertension",vals:[["BP","186/124 mmHg","today",0],["HbA1c","6.1 %","Oct 2026",1],["LDL-C","3.9 mmol/L","Oct 2026",1]],w:[121.8,121.5,121.6,121.1,120.9,120.7,120.8,120.4,120.2,120.1,119.9,119.8]},
+ "P-0088":{sex:"F",age:47,bmi:33.4,meds:"Losartan 50 mg OD",cond:"Hypertension",vals:[["BP","184/118 mmHg (repeat)","today",0],["BP","182/116 mmHg","today, 1 min earlier",0],["Waist","104 cm","Sep 2026",1]],w:[88.4,88.1,88.2,87.8,87.6,87.7,87.3,87.0,87.1,86.8,86.6,86.5]},
+ "P-0302":{sex:"F",age:41,bmi:35.1,meds:"Semaglutide 1 mg weekly",cond:"Obesity · prediabetes",vals:[["Weight","88.6 kg","today",0],["Weight","91.0 kg","7 days ago",0],["HbA1c","6.0 %","Aug 2026",1]],w:[95.2,94.9,94.4,94.0,93.5,93.1,92.6,92.3,91.8,91.4,91.0,88.6]},
+ "P-0175":{sex:"M",age:61,bmi:39.2,meds:"Metformin 1 g BD · Bisoprolol 5 mg OD",cond:"T2D · hypertension",vals:[["Weight","124.1 kg","today",0],["Weight","121.8 kg","3 days ago",0],["BP","148/92 mmHg","today",0],["HbA1c","7.4 %","Oct 2026",1]],w:[123.4,123.0,122.9,122.6,122.4,122.1,122.0,121.9,121.7,121.9,121.8,124.1]},
+ "P-0261":{sex:"M",age:50,bmi:34.6,meds:"Insulin glargine 24 units · Gliclazide MR 60 mg",cond:"T2D",vals:[["HbA1c","8.2 %","Nov 2026",1],["Fasting glucose","7.9 mmol/L","self-test",0]],w:[106.0,106.1,105.9,106.2,106.0,105.8,105.9,106.1,105.7,105.8,105.6,105.7]},
+ "P-0310":{sex:"F",age:36,bmi:31.2,meds:"Multivitamin · Vitamin B12",cond:"Sleeve gastrectomy, Mar 2026",vals:[["Weight","82.3 kg","today",0],["Surgery","8 months ago","hospital letter",1]],w:[86.9,86.4,86.0,85.5,85.1,84.6,84.2,83.8,83.4,83.0,82.6,82.3]},
+ "P-0147":{sex:"F",age:38,bmi:36.0,meds:"Metformin 500 mg BD",cond:"Prediabetes",vals:[["Weight","97.2 kg","Thursday weigh-in",0],["HbA1c","6.2 %","Sep 2026",1],["BP","128/82 mmHg","clinic",1]],w:[101.4,101.0,100.6,100.3,99.8,99.4,99.1,98.7,98.4,98.0,97.6,97.2]},
+ "P-0122":{sex:"M",age:44,bmi:32.7,meds:"Metformin XR 1 g OD",cond:"T2D",vals:[["HbA1c","7.1 %","Jul 2026",1],["Med logs","0 of 5 days","app events",0]],w:[99.0,98.8,98.9,98.6,98.7,98.5,98.6,98.4,98.5,98.6,98.4,98.5]},
+ "P-0099":{sex:"F",age:29,bmi:30.8,meds:"None",cond:"Lactose intolerance",vals:[["Weight","81.4 kg","weigh-in",0]],w:[83.0,82.9,82.7,82.6,82.4,82.3,82.1,82.0,81.8,81.7,81.5,81.4]},
+};
+/* sla: none | sameday | minutes of working time */
+const QUEUE = [
+ {id:"q1",pid:"P-0219",lv:"emer",ago:38,title:"BP 186/124 mmHg repeated, with chest pain",
+  auto:"Emergency warning shown instantly: seek emergency care now and do not wait for tele-support. Site emergency instructions displayed. Event recorded.",
+  path:"Document the event and follow up. Staff response is not a substitute for emergency care.",rule:"Level 1 · BP >180 and/or >120 after ≥1 min repeat, WITH new severe symptom",sla:"none"},
+ {id:"q2",pid:"P-0088",lv:"prio",ago:52,title:"BP 184/118 mmHg on repeat, no new symptoms",
+  auto:"Asked to repeat after ≥1 minute; still above threshold. Advised to contact a healthcare professional as soon as possible. No automated treatment advice.",
+  path:"Highest non-emergency queue: same-working-day review. After hours the user is told not to wait for the app.",rule:"Level 2 · BP >180/120 without new severe symptoms",sla:"sameday"},
+ {id:"q3",pid:"P-0175",lv:"prio",ago:95,title:"Weight up 2.3 kg in 3 days, new ankle swelling",
+  auto:"Symptom check prompted. No severe breathlessness or chest pain reported, so prompt professional contact advised.",
+  path:"Priority review. Physician escalation if fluid-retention symptoms or other clinical concern.",rule:"Level 2 · Gain ≥2.0 kg within 3 days with oedema or breathlessness",sla:240},
+ {id:"q4",pid:"P-0302",lv:"prio",ago:140,title:"Lost 2.4 kg in 7 days on semaglutide, reports nausea",
+  auto:"Flagged as potentially excessive. Further automated calorie reduction paused. Asked about symptoms, medicine changes, intake, vomiting/diarrhoea and dehydration.",
+  path:"Priority clinical-pharmacist review within 1 working day. GLP-1 caution flag active; dietitian or physician escalation if indicated.",rule:"Level 2 · Loss >2.0 kg in any 7 days outside a supervised plan",sla:480},
+ {id:"q5",pid:"P-0261",lv:"gate",ago:210,title:"Calorie target withheld: insulin + sulfonylurea",
+  auto:"Automated calorie-deficit target withheld. User sees activity and education plan only.",
+  path:"Pharmacist/physician review of hypoglycaemia risk and whether dose adjustment or monitoring is needed before a reduced-calorie plan.",rule:"Gate · Insulin or sulfonylurea use",sla:480},
+ {id:"q6",pid:"P-0310",lv:"gate",ago:300,title:"Calorie target disabled: sleeve gastrectomy 8 months ago",
+  auto:"Automated calorie target disabled. Neutral education content shown.",
+  path:"Bariatric/dietetic review. Postoperative intake, supplementation and follow-up must be individualised.",rule:"Gate · Bariatric surgery within previous 12 months",sla:480},
+ {id:"q7",pid:"P-0147",lv:"rout",ago:65,title:"\"How many dates can I have with my evening tea?\"",
+  auto:"Message queued. Auto-reply confirms the 1-working-day response target and the emergency boundary.",
+  path:"Routine pharmacist reply. Link to the portion-size lesson.",rule:"Routine message",sla:480,msg:"كم تمرة أقدر آكل ويه استكان الشاي بالليل؟"},
+ {id:"q8",pid:"P-0122",lv:"rout",ago:180,title:"No medicine logs for 5 days, mentions stomach upset",
+  auto:"Adherence nudge sent. Message queued for pharmacist.",
+  path:"Routine pharmacist review: metformin GI tolerability and adherence. ARMS-12 at scheduled visit.",rule:"Routine · medication-adherence follow-up",sla:480},
+ {id:"q9",pid:"P-0099",lv:"rout",ago:420,title:"Meal plan request: lactose intolerance",
+  auto:"Message queued. Tagged nutrition-specific.",
+  path:"Consult dietitian for individualised meal planning (food intolerance).",rule:"Routine · dietitian consultation",sla:480},
+];
+const LV = {emer:["Emergency","c-emer","st-emer"],prio:["Priority","c-prio","st-prio"],gate:["Gate review","c-gate","st-gate"],rout:["Routine","c-rout","st-rout"]};
+
+const S = { clock: store.get("mz-clock") || "sun", sel: "q1", filter: "all", done: {}, audit: {}, water: 5, pts: 340, logPts: 15, tasks: {t1:true,t2:false,t3:false,t4:true} };
+if (!CLOCKS[S.clock]) S.clock = "sun";
+const now = () => CLOCKS[S.clock];
+
+function slaOf(q){
+  const rec = now() - q.ago*60000;
+  if (q.sla === "none") return {rec, due:null, label:"Advice shown instantly · no SLA", cls:""};
+  const due = q.sla === "sameday" ? sameDayClose(rec) : addWork(rec, q.sla);
+  const left = workBetween(now(), due);
+  let cls = "", label;
+  if (left <= 0) { cls = "late"; label = "Overdue " + dur(left); }
+  else if (!inWindow(now())) { label = "Due " + stamp(due) + " (next window)"; }
+  else { cls = left < 60 ? "soon" : ""; label = "Due " + stamp(due) + " · " + dur(left) + " left"; }
+  return {rec, due, label, cls};
+}
+const ruleText = q => q.sla==="none" ? "No staff SLA" : q.sla==="sameday" ? "Same working day" : q.sla===240 ? "4 working hours" : "1 working day";
+
+/* ---------- synthetic pilot cohort (Phase II) ---------- */
+const COHORT = (function(){
+  const rnd = mulberry32(20261129), N = 36, W = 12, rows = [];
+  for (let i=0;i<N;i++){
+    const base = 2.2 + rnd()*4.6, decay = rnd()*0.35, drop = rnd() < 0.17 ? 3 + Math.floor(rnd()*8) : null;
+    const wk = [];
+    for (let w=0; w<W; w++){
+      if (drop !== null && w >= drop) { wk.push(null); continue; }
+      const m = base*(1 - decay*w/W) + (rnd()-0.5)*3;
+      wk.push(Math.max(0, Math.min(7, Math.round(m))));
+    }
+    const sus = Math.round(Math.max(40, Math.min(97.5, 62 + rnd()*30 + (base-4)*2))/2.5)*2.5;
+    rows.push({id:"P-"+String(101+i*7).padStart(4,"0"), wk, drop, sus});
+  }
+  const adh = r => r.wk.filter(v => v!==null && v>=4).length / W;
+  rows.sort((a,b) => adh(b)-adh(a));
+  const activeVals = rows.flatMap(r => r.wk.filter(v => v!==null));
+  const weekly = Array.from({length:W}, (_,w) => { const enrolled = rows.length; return rows.filter(r => r.wk[w]!==null && r.wk[w]>=4).length / enrolled; });
+  return { rows, W, N, adh,
+    meanActive: activeVals.reduce((a,b)=>a+b,0)/activeVals.length,
+    engagedPct: rows.reduce((a,r)=>a+adh(r),0)/N,
+    over70: rows.filter(r => adh(r) >= 0.7).length,
+    ret4: rows.filter(r => r.drop===null || r.drop>4).length/N,
+    ret12: rows.filter(r => r.drop===null).length/N,
+    sus: rows.reduce((a,r)=>a+r.sus,0)/N, weekly };
+})();
+
+/* ---------- calorie gate (pure) ---------- */
+function calorieGate(x){
+  const reasons = [], cautions = [];
+  if (x.preg) reasons.push(["Pregnancy","Disable weight-loss target. Neutral healthy-eating information; refer to obstetric care. Intentional weight loss in pregnancy is not recommended (NICE NG247)."]);
+  if (x.bf) reasons.push(["Breastfeeding","Disable standard deficit target; route to clinician/dietitian. Current RCT excludes lactation."]);
+  if (x.ed) reasons.push(["Eating-disorder screen positive","No weight-loss calorie targets or gamified weight goals. Refer for clinical assessment."]);
+  if (x.bar) reasons.push(["Bariatric surgery ≤12 months / planned / active post-op plan","Disable target. Bariatric/dietetic review required."]);
+  if (x.ins) reasons.push(["Insulin or sulfonylurea","Withhold target until pharmacist/physician review of hypoglycaemia risk."]);
+  if (x.glp) cautions.push(["GLP-1 or dual GIP/GLP-1 therapy","Caution flag: standard target not assumed appropriate until pharmacist review, especially with nausea, low intake or dehydration risk."]);
+  const h = x.h, w = x.w, a = x.age;
+  const bmr = 10*w + 6.25*h - 5*a + (x.sex==="M" ? 5 : -161);
+  const tdee = bmr * x.act;
+  const floor = x.sex==="M" ? 1500 : 1200;
+  const bmi = w / Math.pow(h/100, 2);
+  const lo = Math.max(floor, tdee-750), hi = Math.max(floor, tdee-500);
+  const floorBound = tdee-500 < floor;
+  const noDeficit = tdee - floor < 250;
+  return { reasons, cautions, bmr, tdee, floor, bmi, lo, hi, floorBound, noDeficit,
+    status: reasons.length ? "hold" : (cautions.length || noDeficit) ? "review" : "ok" };
+}
+
+/* ---------- charts ---------- */
+function spark(ws, flagIdx){
+  const W=320,H=96,pl=34,pr=10,pt=10,pb=20, mn=Math.floor(Math.min(...ws)-0.5), mx=Math.ceil(Math.max(...ws)+0.5);
+  const x=i=>pl+i*(W-pl-pr)/(ws.length-1), y=v=>pt+(mx-v)*(H-pt-pb)/(mx-mn);
+  const pts = ws.map((v,i)=>x(i).toFixed(1)+","+y(v).toFixed(1)).join(" ");
+  const area = `M${x(0)},${H-pb} L`+ws.map((v,i)=>x(i).toFixed(1)+","+y(v).toFixed(1)).join(" L")+` L${x(ws.length-1)},${H-pb} Z`;
+  let g=""; [mn,(mn+mx)/2,mx].forEach(v=>{g+=`<line x1="${pl}" x2="${W-pr}" y1="${y(v)}" y2="${y(v)}" stroke="var(--rule)" stroke-width="1"/><text x="${pl-6}" y="${y(v)+3.5}" text-anchor="end" font-size="10" fill="var(--ink-3)">${v.toFixed(1).replace(".0","")}</text>`;});
+  const last = ws.length-1;
+  const seg = flagIdx ? `<polyline points="${x(last-1)},${y(ws[last-1])} ${x(last)},${y(ws[last])}" fill="none" stroke="var(--prio)" stroke-width="2.5"/>` : "";
+  return `<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="12-week weight trend">${g}
+   <path d="${area}" fill="var(--lapis)" opacity=".08"/><polyline points="${pts}" fill="none" stroke="var(--lapis)" stroke-width="1.8"/>${seg}
+   <circle cx="${x(last)}" cy="${y(ws[last])}" r="3.5" fill="${flagIdx?"var(--prio)":"var(--lapis)"}"/>
+   <text x="${pl}" y="${H-5}" font-size="10" fill="var(--ink-3)">wk 1</text><text x="${W-pr}" y="${H-5}" font-size="10" fill="var(--ink-3)" text-anchor="end">this week · kg</text></svg>`;
+}
+function loom(){
+  const C = COHORT, cw=22, ch=13, gap=2, lw=62, top=18, W = lw + C.W*(cw+gap) + 50, H = top + C.N*(ch+gap) + 6;
+  const fillFor = v => v===null ? "none" : `color-mix(in srgb, var(--glaze) ${Math.round(8 + v/7*92)}%, var(--panel))`;
+  let s = `<svg viewBox="0 0 ${W} ${H}" width="${W}" style="max-width:none" role="img" aria-label="Active days per week for each pilot participant">`;
+  for (let w=0; w<C.W; w++) s += `<text x="${lw + w*(cw+gap) + cw/2}" y="11" font-size="9.5" text-anchor="middle" fill="var(--ink-3)">${w+1}</text>`;
+  s += `<text x="${lw + C.W*(cw+gap) + 6}" y="11" font-size="9.5" fill="var(--ink-3)">adh.</text>`;
+  C.rows.forEach((r,i) => {
+    const yy = top + i*(ch+gap);
+    s += `<text x="${lw-6}" y="${yy+ch-2.5}" font-size="9.5" text-anchor="end" fill="var(--ink-2)" font-family="IBM Plex Mono, monospace">${r.id}</text>`;
+    r.wk.forEach((v,w) => {
+      const xx = lw + w*(cw+gap);
+      if (v===null) s += `<line x1="${xx+3}" x2="${xx+cw-3}" y1="${yy+ch/2}" y2="${yy+ch/2}" stroke="var(--rule)" stroke-width="1.2"/>`;
+      else s += `<rect x="${xx}" y="${yy}" width="${cw}" height="${ch}" rx="1.5" fill="${fillFor(v)}" ${v>=4?'stroke="var(--ink)" stroke-width=".9"':''}><title>${r.id} · week ${w+1}: ${v} active day${v===1?"":"s"}${v>=4?" (engaged week)":""}</title></rect>`;
+    });
+    const a = C.adh(r);
+    s += `<text x="${lw + C.W*(cw+gap) + 6}" y="${yy+ch-2.5}" font-size="9.5" fill="${a>=0.7?"var(--ink)":"var(--ink-3)"}" font-weight="${a>=0.7?600:400}" font-family="IBM Plex Mono, monospace">${Math.round(a*100)}%</text>`;
+  });
+  return s + "</svg>";
+}
+function histo(){
+  const C = COHORT, bins = Array(11).fill(0);
+  C.rows.forEach(r => bins[Math.round(C.adh(r)*10)]++);
+  const W=360,H=170,pl=28,pr=8,pt=12,pb=28, mx=Math.max(...bins)+1, bw=(W-pl-pr)/11;
+  const y=v=>pt+(mx-v)*(H-pt-pb)/mx;
+  let s=`<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Participants by app adherence">`;
+  for(let v=0; v<=mx; v+=2) s+=`<line x1="${pl}" x2="${W-pr}" y1="${y(v)}" y2="${y(v)}" stroke="var(--rule)"/><text x="${pl-5}" y="${y(v)+3.5}" font-size="10" text-anchor="end" fill="var(--ink-3)">${v}</text>`;
+  bins.forEach((n,i)=>{ const xx=pl+i*bw+2; s+=`<rect x="${xx}" y="${y(n)}" width="${bw-4}" height="${(H-pb)-y(n)}" fill="${i>=7?"var(--glaze)":"var(--ink-3)"}" opacity="${i>=7?1:.45}"><title>${i*10}%: ${n} participants</title></rect>`;
+    if(i%2===0) s+=`<text x="${xx+(bw-4)/2}" y="${H-pb+14}" font-size="10" text-anchor="middle" fill="var(--ink-3)">${i*10}%</text>`; });
+  const tx = pl + 7*bw - 0;
+  s+=`<line x1="${tx}" x2="${tx}" y1="${pt-4}" y2="${H-pb}" stroke="var(--ochre)" stroke-dasharray="3 3" stroke-width="1.5"/><text x="${tx+4}" y="${pt+6}" font-size="10" fill="var(--ochre)" font-weight="600">≥70% sustained</text>`;
+  s+=`<text x="${W-pr}" y="${H-3}" font-size="10" text-anchor="end" fill="var(--ink-3)">share of 12 weeks that were engaged</text>`;
+  return s+"</svg>";
+}
+function weeklyLine(){
+  const C = COHORT, W=360,H=150,pl=34,pr=10,pt=12,pb=24;
+  const x=i=>pl+i*(W-pl-pr)/(C.W-1), y=v=>pt+(1-v)*(H-pt-pb);
+  let s=`<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Share of enrolled participants with an engaged week">`;
+  [0,.25,.5,.75,1].forEach(v=>{s+=`<line x1="${pl}" x2="${W-pr}" y1="${y(v)}" y2="${y(v)}" stroke="var(--rule)"/><text x="${pl-5}" y="${y(v)+3.5}" font-size="10" text-anchor="end" fill="var(--ink-3)">${v*100}%</text>`;});
+  const pts=C.weekly.map((v,i)=>x(i)+","+y(v)).join(" ");
+  s+=`<path d="M${x(0)},${y(0)} L${C.weekly.map((v,i)=>x(i)+","+y(v)).join(" L")} L${x(C.W-1)},${y(0)} Z" fill="var(--glaze)" opacity=".12"/>`;
+  s+=`<polyline points="${pts}" fill="none" stroke="var(--glaze)" stroke-width="2"/>`;
+  const l=C.weekly.length-1; s+=`<circle cx="${x(l)}" cy="${y(C.weekly[l])}" r="3.5" fill="var(--glaze)"/><text x="${x(l)-6}" y="${y(C.weekly[l])-8}" font-size="10.5" text-anchor="end" fill="var(--ink)" font-weight="600">${Math.round(C.weekly[l]*100)}%</text>`;
+  for(let i=0;i<C.W;i+=3) s+=`<text x="${x(i)}" y="${H-6}" font-size="10" text-anchor="middle" fill="var(--ink-3)">wk ${i+1}</text>`;
+  return s+"</svg>";
+}
+
+/* ---------- icons ---------- */
+const cupSVG = full => `<svg viewBox="0 0 28 36" width="28" height="36" aria-hidden="true"><path d="M5 3h18l-3 12q-1 3 1 6l1 9q0 3-3 3H9q-3 0-3-3l1-9q2-3 1-6z" fill="${full?"color-mix(in srgb, var(--glaze) 55%, transparent)":"none"}" stroke="var(--glaze)" stroke-width="1.6" stroke-linejoin="round"/></svg>`;
+const star = `<svg class="star" width="34" height="34" viewBox="0 0 40 40" aria-hidden="true"><g fill="var(--ochre)" opacity=".9"><rect x="10" y="10" width="20" height="20"/><rect x="10" y="10" width="20" height="20" transform="rotate(45 20 20)"/></g><circle cx="20" cy="20" r="5" fill="var(--panel)"/></svg>`;
+const tickSVG = `<svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M2 6.5l2.5 2.5L10 3.5" fill="none" stroke="var(--panel)" stroke-width="2" stroke-linecap="round"/></svg>`;
+
+/* ---------- views ---------- */
+function phoneHTML(){
+  const after = !inWindow(now());
+  const t = now(), eaten = 1120, target = 1650;
+  const tasks = [
+    ["t1","تسجيل الفطور",5],["t2","مشي ١٠ دقائق بعد العشاء",10],["t3","درس: قياس الحصة بكف اليد",10],["t4","تسجيل جرعة الميتفورمين",5]];
+  const nextDay = DAYS_AR[new Date(nextOpen(t)).getUTCDay()];
+  return `<div class="phone"><div class="ph" lang="ar">
+   <div class="ph-status num"><span>${AR(hhmm(t))}</span><span>بغداد</span></div>
+   <div class="ph-scroll">
+    <div class="ph-hi"><h3>${mins(t)<12*60?"صباح الخير":"مساء الخير"}، زهراء</h3><p>المشاركة P-0147 · ${DAYS_AR[new Date(t).getUTCDay()]} · بيانات تجريبية</p></div>
+    <div class="gate-ok"><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M9 1l7 3v5c0 4-3 7-7 8-4-1-7-4-7-8V4z" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M5.5 9l2.3 2.3L12.5 6.5" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>
+      <span>هدفك اليومي ${AR("1,650")} سعرة · اجتزتِ فحص السلامة</span></div>
+    <div class="ph-card"><h4>السعرات <span>${AR(fmt(eaten))} من ${AR(fmt(target))}</span></h4>
+      <div class="kbar" role="img" aria-label="1120 of 1650 kcal"><i style="width:${eaten/target*100*0.5}%;background:var(--lapis)"></i><i style="width:${eaten/target*100*0.28}%;background:var(--glaze)"></i><i style="width:${eaten/target*100*0.22}%;background:var(--ochre)"></i></div>
+      <div class="macro"><span><b style="background:var(--lapis)"></b>كربوهيدرات</span><span><b style="background:var(--glaze)"></b>بروتين</span><span><b style="background:var(--ochre)"></b>دهون</span></div>
+      <div style="margin-top:8px">
+       <div class="meal"><span>الفطور: صمون، بيض مسلوق، خيار</span><span>${AR(390)}</span></div>
+       <div class="meal"><span>الغداء: تمن ومرقة باميا (نص ماعون)</span><span>${AR(580)}</span></div>
+       <div class="meal"><span>العصرية: تمرتين ويه استكان شاي بلا شكر</span><span>${AR(150)}</span></div>
+      </div></div>
+    <div class="ph-card"><h4>الماء <span>${AR(S.water)} من ${AR(8)} أكواب</span></h4>
+      <div class="cups">${Array.from({length:8},(_,i)=>`<button class="cup" data-cup="${i}" aria-label="كوب ${i+1}">${cupSVG(i<S.water)}</button>`).join("")}</div></div>
+    <div class="ph-card"><h4>مهام اليوم <span>الخطوات ${AR("5,840")} / ${AR("7,000")}</span></h4>
+      ${tasks.map(([k,l,p])=>`<button class="task" data-task="${k}" aria-pressed="${S.tasks[k]}"><span class="tick">${S.tasks[k]?tickSVG:""}</span><span class="tl">${l}</span><span class="pt">+${AR(p)}</span></button>`).join("")}
+      <div class="meal"><span>الوزن الأسبوعي (الخميس): ${AR("97.2")} كغم</span><span>${AR("-0.4")} هذا الأسبوع</span></div></div>
+    <div class="ph-card pts">${star}<div><b class="num">${AR(S.pts)}</b> نقطة · ${AR(6)} أيام متتالية
+      <div class="note" style="font-size:11px">النقاط للسلوك الصحي، مو لسرعة نزول الوزن. سقف نقاط التسجيل اليومي ${AR(40)}.</div>
+      <div class="toast" id="toast" aria-live="polite"></div></div></div>
+    <button class="ph-msg" data-goto="queue">راسلي الصيدلاني السريري
+      <small>${after ? `خارج ساعات الدعم. ستُراجع رسالتكِ ${nextDay} من الساعة ${AR("9:00")}.` : `الرد خلال يوم عمل واحد · الأحد–الخميس ${AR("9:00–17:00")}`}</small></button>
+    <div class="ph-warn">التطبيق ليس خدمة طوارئ. إذا عندك ألم صدر، ضيق نفس شديد، أو ضعف مفاجئ، اطلبي الإسعاف فوراً ولا تنتظري الرد.</div>
+   </div>
+   <div class="ph-nav"><span class="on">● اليوم</span><span>الطعام</span><span>النشاط</span><span>التعلّم</span><span>الرسائل</span></div>
+  </div></div>`;
+}
+
+function weekStrip(){
+  const t = now(), ws = dayStart(t) - new Date(t).getUTCDay()*DAY;
+  return `<div class="week">${DAYS.map((d,i)=>{
+    const work = WORKDAYS.has(i), isToday = new Date(t).getUTCDay()===i;
+    return `<div class="day ${work?"":"off"}"><div class="bar">
+      ${work?`<div class="svc" style="top:${OPEN/1440*100}%;height:${(CLOSE-OPEN)/1440*100}%"></div>`:""}
+      ${isToday?`<div class="now" style="top:${mins(t)/1440*100}%"></div>`:""}
+     </div><div class="lbl"><b>${DAYS_AR[i]}</b>${new Date(ws+i*DAY).getUTCDate()}</div></div>`;}).join("")}</div>`;
+}
+
+function kpis(){
+  const open = QUEUE.filter(q=>!S.done[q.id]);
+  const c = lv => open.filter(q=>q.lv===lv).length;
+  const late = open.filter(q=>slaOf(q).cls==="late").length;
+  const win = inWindow(now());
+  const t = now();
+  return `<div class="ledger">
+   <div><div class="k">Open safety & support items</div><div class="v">${open.length}<small>of ${QUEUE.length}</small></div>
+     <div class="s"><span class="chip c-emer">${c("emer")}</span><span class="chip c-prio">${c("prio")}</span><span class="chip c-gate">${c("gate")}</span><span class="chip c-rout">${c("rout")}</span></div></div>
+   <div><div class="k">Service window</div><div class="v" style="font-size:22px;padding-block:4px">${win?"Open":"After hours"}</div>
+     <div class="s">${win?`Closes 17:00 · ${dur((dayStart(t)+CLOSE*60000-t)/60000)} left`:`Reopens ${stamp(nextOpen(t))}. Emergency advice stays automatic.`}</div></div>
+   <div><div class="k">Calorie targets held at gate</div><div class="v">${c("gate")}<small>pending review</small></div>
+     <div class="s">${late?`<span style="color:var(--emer);font-weight:600">${late} overdue</span>`:"No SLA breaches"}</div></div>
+   <div><div class="k">Pilot app adherence (≥70% weeks)</div><div class="v">${COHORT.over70}<small>of ${COHORT.N}</small></div>
+     <div class="s">Mean ${COHORT.meanActive.toFixed(1)} active days/week · SUS ${COHORT.sus.toFixed(1)}</div></div>
+  </div>`;
+}
+
+function qRow(q, compact){
+  const p = P[q.pid], s = slaOf(q), [lab,chip,st] = LV[q.lv], done = S.done[q.id];
+  return `<button class="qi" data-q="${q.id}" aria-current="${S.sel===q.id && !compact}">
+    <span class="stripe ${st}"></span>
+    <span class="t">${esc(q.title)}</span>
+    <span class="r"><span class="chip ${chip}">${lab}</span>${done?`<span class="done-tag">${esc(done)}</span>`:`<span class="due ${s.cls}">${s.label}</span>`}</span>
+    <span class="m"><span class="mono">${q.pid}</span><span>${p.sex} · ${p.age} y · BMI ${p.bmi}</span><span>received ${stamp(s.rec)}</span></span>
+  </button>`;
+}
+
+function vOverview(){
+  const urgent = QUEUE.filter(q=>!S.done[q.id]).sort((a,b)=>["emer","prio","gate","rout"].indexOf(a.lv)-["emer","prio","gate","rout"].indexOf(b.lv)).slice(0,5);
+  return `<div class="view-head"><div><div class="eyebrow">Clinical pharmacist · CP-02 · Baghdad study site</div>
+     <h1>Today at a glance <span class="ar">نظرة اليوم</span></h1>
+     <p>What a participant sees on their phone, next to what the tele-support team must act on. Change the demo clock to watch deadlines and the after-hours boundary shift.</p></div></div>
+   <div class="ov">
+    <div class="phone-wrap">${phoneHTML()}<p class="note" style="text-align:center;margin-top:8px">Participant app · Arabic interface · tap cups and tasks</p></div>
+    <div class="ov-main">
+     ${kpis()}
+     <section class="panel"><div class="panel-h"><h2>Needs attention first <span class="ar">الأولوية</span></h2><a href="#queue" class="note">Open full queue →</a></div>${urgent.map(q=>qRow(q,true)).join("")}</section>
+     <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(280px,1fr))">
+      <section class="panel"><div class="panel-h"><h2>Support week</h2><span class="note">Sun–Thu · 09:00–17:00</span></div>
+        <div class="panel-b">${weekStrip()}<p class="note" style="margin:10px 0 0">Teal blocks are staffed hours. The gold marker is the demo clock. Outside the blocks, the app gives automated emergency and referral advice only.</p></div></section>
+      <section class="panel"><div class="panel-h"><h2>Three-level safety pathway</h2></div>
+        <div class="panel-b" style="display:grid;gap:10px;font-size:12.5px">
+         <div><span class="chip c-emer">Level 1 · Emergency</span><div style="margin-top:3px">Advice appears on screen immediately. No staff member needs to be online.</div></div>
+         <div><span class="chip c-prio">Level 2 · Priority</span><div style="margin-top:3px">Severe, non-emergency values. Reviewed within 4 working hours, or by the deadline the rule sets.</div></div>
+         <div><span class="chip c-rout">Level 3 · Routine</span><div style="margin-top:3px">Messages and non-urgent concerns. Reply within 1 working day.</div></div>
+         <div><span class="chip c-gate">Gate</span><div style="margin-top:3px">Calorie target withheld until a professional reviews the case.</div></div>
+        </div></section>
+     </div>
+    </div>
+   </div>`;
+}
+
+function vQueue(){
+  const list = QUEUE.filter(q => S.filter==="all" || q.lv===S.filter);
+  const q = QUEUE.find(x=>x.id===S.sel) || QUEUE[0], p = P[q.pid], s = slaOf(q), [lab,chip] = LV[q.lv];
+  const log = S.audit[q.id] || [];
+  const F = [["all","All"],["emer","Emergency"],["prio","Priority"],["gate","Gate"],["rout","Routine"]];
+  return `<div class="view-head"><div><div class="eyebrow">Asynchronous tele-support · طابور الرعاية</div>
+    <h1>Care queue</h1><p>Sorted by safety level, with each deadline counted in staffed working time (Sun–Thu, 09:00–17:00 Baghdad). Nothing here implies live monitoring.</p></div></div>
+   <div class="q-grid">
+    <section class="panel">
+     <div class="q-filter" role="group" aria-label="Filter by level">${F.map(([k,l])=>`<button data-f="${k}" aria-pressed="${S.filter===k}">${l}</button>`).join("")}</div>
+     ${list.map(x=>qRow(x,false)).join("") || `<p class="panel-b note">No items at this level.</p>`}
+    </section>
+    <section class="panel" aria-live="polite">
+     <div class="panel-h"><h2><span class="mono">${q.pid}</span> · ${p.sex}, ${p.age} y</h2><span class="chip ${chip}">${lab}</span></div>
+     <div class="panel-b" style="display:grid;gap:14px">
+      <div style="font-size:15px;font-weight:600">${esc(q.title)}</div>
+      ${q.msg?`<div class="box" lang="ar" dir="rtl" style="font-size:14px">${esc(q.msg)}</div>`:""}
+      <dl class="dl"><dt>Rule</dt><dd>${esc(q.rule)}</dd><dt>Target</dt><dd>${ruleText(q)}${s.due?` · <span class="due ${s.cls}">${s.label}</span>`:""}</dd>
+        <dt>Received</dt><dd class="mono" style="font-size:12px">${stamp(s.rec)} Baghdad</dd><dt>Condition</dt><dd>${esc(p.cond)}</dd><dt>Medicines</dt><dd>${esc(p.meds)}</dd></dl>
+      <div class="box ${q.lv==="emer"?"emer":""}"><h3>What the app already did</h3>${esc(q.auto)}</div>
+      <div class="box"><h3>Professional pathway</h3>${esc(q.path)}</div>
+      <div><div class="eyebrow" style="margin-bottom:4px">Clinical values · source-labelled</div>
+       <table class="vals"><thead><tr><th>Measure</th><th>Value</th><th>When</th><th>Source</th></tr></thead><tbody>
+       ${p.vals.map(v=>`<tr><td>${v[0]}</td><td class="num">${v[1]}</td><td>${v[2]}</td><td><span class="src ${v[3]?"v":""}">${v[3]?"verified":"self-reported"}</span></td></tr>`).join("")}</tbody></table></div>
+      <div><div class="eyebrow" style="margin-bottom:2px">Weight, 12 weeks</div>${spark(p.w, q.pid==="P-0302"||q.pid==="P-0175")}</div>
+      <div class="fld"><label for="reply">Reply to participant (Arabic)</label><textarea id="reply" dir="rtl" placeholder="اكتب الرد هنا…"></textarea></div>
+      <div class="actions">
+        <button class="btn pri" data-act="Reviewed">Mark reviewed</button>
+        <button class="btn" data-act="Replied">Send reply</button>
+        <button class="btn" data-act="Escalated to physician">Escalate to physician</button>
+        <button class="btn" data-act="Referred to dietitian">Refer to dietitian</button>
+      </div>
+      <div><div class="eyebrow" style="margin-bottom:2px">Audit trail</div><ul class="audit">
+        <li><time>${hhmm(s.rec)}</time><span>Event received from app · automated actions applied</span></li>
+        ${log.map(l=>`<li><time>${l[0]}</time><span>${esc(l[1])}</span></li>`).join("")}</ul></div>
+     </div>
+    </section>
+   </div>`;
+}
+
+function vSafety(){
+  return `<div class="view-head"><div><div class="eyebrow">Rules from Blueprint §10.1 and §10.3 · محرك السلامة</div>
+    <h1>Safety engine</h1><p>Try the proposed rules. The engine only gates, prioritises and gives referral advice. It never diagnoses or changes treatment. Every threshold here still needs expert-panel and ethics confirmation.</p></div></div>
+   <div class="se">
+    <section class="panel"><div class="panel-h"><h2>Calorie-target gate</h2><span class="ar">بوابة السعرات</span></div>
+     <form class="panel-b form" id="gateF" autocomplete="off">
+      <div class="row2"><label class="fld" for="g-sex">Sex<select id="g-sex"><option value="F">Female</option><option value="M">Male</option></select></label>
+       <label class="fld" for="g-age">Age (y)<input id="g-age" type="number" min="18" max="90" value="38"></label></div>
+      <div class="row2"><label class="fld" for="g-h">Height (cm)<input id="g-h" type="number" min="130" max="215" value="165"></label>
+       <label class="fld" for="g-w">Weight (kg)<input id="g-w" type="number" min="40" max="300" step="0.1" value="98"></label></div>
+      <label class="fld" for="g-act">Activity level<select id="g-act"><option value="1.2">Sedentary ×1.2</option><option value="1.375" selected>Light ×1.375</option><option value="1.55">Moderate ×1.55</option><option value="1.725">Active ×1.725</option></select></label>
+      <fieldset><legend>Safety screen</legend>
+       <label class="chk"><input type="checkbox" id="g-preg">Pregnant</label>
+       <label class="chk"><input type="checkbox" id="g-bf">Breastfeeding</label>
+       <label class="chk"><input type="checkbox" id="g-ed">Eating-disorder history or positive screen</label>
+       <label class="chk"><input type="checkbox" id="g-bar">Bariatric surgery ≤12 months, planned, or post-op plan</label>
+       <label class="chk"><input type="checkbox" id="g-ins">Insulin or sulfonylurea</label>
+       <label class="chk"><input type="checkbox" id="g-glp">GLP-1 RA or dual GIP/GLP-1</label>
+      </fieldset>
+     </form><div class="out" id="gateOut"></div></section>
+
+    <section class="panel"><div class="panel-h"><h2>Blood-pressure red flag</h2><span class="ar">ضغط الدم</span></div>
+     <form class="panel-b form" id="bpF" autocomplete="off">
+      <div class="row2"><label class="fld" for="b-s">Systolic (mmHg)<input id="b-s" type="number" min="60" max="300" value="184"></label>
+       <label class="fld" for="b-d">Diastolic (mmHg)<input id="b-d" type="number" min="30" max="200" value="118"></label></div>
+      <label class="chk"><input type="checkbox" id="b-rep" checked>Repeated after waiting at least 1 minute</label>
+      <fieldset><legend>New severe symptoms</legend>
+       <label class="chk"><input type="checkbox" id="b-x1">Chest pain</label>
+       <label class="chk"><input type="checkbox" id="b-x2">Shortness of breath</label>
+       <label class="chk"><input type="checkbox" id="b-x3">Back pain</label>
+       <label class="chk"><input type="checkbox" id="b-x4">Numbness or weakness</label>
+       <label class="chk"><input type="checkbox" id="b-x5">Vision change or difficulty speaking</label>
+      </fieldset>
+     </form><div class="out" id="bpOut"></div></section>
+
+    <section class="panel"><div class="panel-h"><h2>Weight-change flag</h2><span class="ar">تغيّر الوزن</span></div>
+     <form class="panel-b form" id="wtF" autocomplete="off">
+      <div class="row2"><label class="fld" for="w-14">14 days ago (kg)<input id="w-14" type="number" step="0.1" value="93.5"></label>
+       <label class="fld" for="w-7">7 days ago (kg)<input id="w-7" type="number" step="0.1" value="91.0"></label></div>
+      <div class="row2"><label class="fld" for="w-3">3 days ago (kg)<input id="w-3" type="number" step="0.1" value="89.4"></label>
+       <label class="fld" for="w-0">Today (kg)<input id="w-0" type="number" step="0.1" value="88.6"></label></div>
+      <label class="chk"><input type="checkbox" id="w-sup">Clinician-supervised weight-loss plan</label>
+      <fieldset><legend>Symptoms</legend>
+       <label class="chk"><input type="checkbox" id="w-oed">New swelling (oedema)</label>
+       <label class="chk"><input type="checkbox" id="w-sob">Shortness of breath</label>
+       <label class="chk"><input type="checkbox" id="w-sev">Severe breathlessness or chest pain</label>
+      </fieldset>
+     </form><div class="out" id="wtOut"></div></section>
+   </div>`;
+}
+
+function vResearch(){
+  const C = COHORT;
+  const ph = [["Phase 1","Blueprint & prototype planning","Modules, safety logic, data events",1],["Phase 2","Expert review","Confirm thresholds, floors, outcome",2],["Phase 3","Low-fidelity prototype","Synthetic data only",0],["Phase 4","Minimum viable app","Core modules + event logging",0],["Phase 5","Usability & pilot","Single-arm · SUS, MAUQ",0],["Phase 6","Randomised trial","1:1 · baseline, 6 and 12 months",0]];
+  return `<div class="view-head"><div><div class="eyebrow">Research alignment · Blueprint §11 · البحث</div>
+    <h1>Research cohort</h1><p>This preview shows how the pilot will read once Phase 5 starts. Every participant below is simulated with a fixed seed. Definitions follow the blueprint: an <b>active day</b> has at least one core interaction, and an <b>engaged week</b> has 4 or more active days.</p></div></div>
+   <section class="panel" style="margin-bottom:16px"><div class="phases">${ph.map(x=>`<div class="phz ${x[3]===1?"done":x[3]===2?"now":""}"><b>${x[0]}${x[3]===2?" · now":""}</b><span>${x[1]}</span><p>${x[2]}</p></div>`).join("")}</div></section>
+   <div class="ledger" style="margin-bottom:16px">
+    <div><div class="k">Mean active days / week</div><div class="v">${C.meanActive.toFixed(1)}<small>of 7</small></div><div class="s">Across enrolled weeks</div></div>
+    <div><div class="k">App adherence, cohort mean</div><div class="v">${Math.round(C.engagedPct*100)}<small>% engaged weeks</small></div><div class="s">Continuous variable preferred for analysis</div></div>
+    <div><div class="k">Retention</div><div class="v">${Math.round(C.ret12*100)}<small>% at week 12</small></div><div class="s">${Math.round(C.ret4*100)}% completed week-4 follow-up</div></div>
+    <div><div class="k">Usability (SUS)</div><div class="v">${C.sus.toFixed(1)}<small>/ 100</small></div><div class="s">Common benchmark 68 · MAUQ alongside</div></div>
+   </div>
+   <div class="rs">
+    <section class="panel"><div class="panel-h"><h2>Adherence weave · active days per participant-week</h2><span class="note">n = ${C.N} · 12 weeks</span></div>
+     <div class="panel-b"><div class="legend" style="margin-bottom:10px"><span><i style="background:color-mix(in srgb,var(--glaze) 20%,var(--panel))"></i>1–2 days</span><span><i style="background:color-mix(in srgb,var(--glaze) 60%,var(--panel))"></i>4–5 days</span><span><i style="background:var(--glaze)"></i>7 days</span><span><i style="border:1px solid var(--ink)"></i>engaged week (≥4)</span><span>— withdrawn</span></div>
+     <div class="scroll-x">${loom()}</div></div></section>
+    <div class="grid">
+     <section class="panel"><div class="panel-h"><h2>Participants by app adherence</h2></div><div class="panel-b">${histo()}<p class="note" style="margin:6px 0 0">${C.over70} of ${C.N} meet the descriptive ≥70% sustained-adherence threshold.</p></div></section>
+     <section class="panel"><div class="panel-h"><h2>Engaged participants by week</h2></div><div class="panel-b">${weeklyLine()}<p class="note" style="margin:6px 0 0">Denominator is everyone enrolled at baseline, so withdrawals pull the line down.</p></div></section>
+     <section class="panel"><div class="panel-h"><h2>Trial endpoints</h2><span class="note">Phase 6</span></div><div class="panel-b" style="display:grid;gap:8px;font-size:12.5px">
+      <div><span class="chip c-gate">Primary</span> Between-group difference in mean change in body weight (kg), baseline to 12 months.</div>
+      <div><span class="chip c-mute">Secondary</span> Weight at 6 months; BMI; waist; proportion with ≥5% weight loss at 6 and 12 months.</div>
+      <div><span class="chip c-mute">Clinical</span> BP, HbA1c, lipids, each flagged self-reported or verified.</div>
+      <div><span class="chip c-mute">Adherence</span> Arabic ARMS-12 at baseline, 6 and 12 months, analysed as a continuous score.</div></div></section>
+    </div>
+   </div>`;
+}
+
+function vFood(){
+  const rows = [
+    ["Egg, whole, boiled","بيض مسلوق","3 · USDA FDC","1 large (50 g)","~78 kcal",2,"Generic ingredient"],
+    ["Rice, white, cooked","تمن أبيض مطبوخ","1 · FAO/INFOODS ME","1 cup (158 g)","~205 kcal",2,"Regional table"],
+    ["Dates, dried","تمر","1 · FAO/INFOODS ME","2 pieces (16 g)","~45 kcal",2,"Regional table; variety unspecified"],
+    ["Samoon bread","صمون","4 · Bakery label","1 piece","Label pending",0,"Local bakeries rarely label. Recipe calculation planned"],
+    ["Okra stew with rice (timman w marag bamya)","تمن ومرقة باميا","5 · Recipe calc","½ plate","Pending review",1,"High-impact dish · prioritised"],
+    ["Dolma (mixed)","دولمة","5 · Recipe calc","5 pieces","Pending review",1,"Oil yield varies by household"],
+    ["Kubba halab","كبة حلب","2 · SFDA (analogue)","1 piece","Pending review",0,"Closest analysed analogue; adaptation documented"],
+    ["Masgouf (grilled carp)","مسگوف","5 · Recipe calc","150 g edible","Pending review",0,"Carp from 3 · USDA, imputed"],
+    ["Geymar (clotted cream)","گيمر","4 · Packaged label","1 tbsp","Label pending",0,"Brand and label date to be recorded"],
+  ];
+  return `<div class="view-head"><div><div class="eyebrow">Blueprint §11.1 · بيانات الغذاء</div>
+    <h1>Food-composition provenance</h1><p>No single commercial database. Each Iraqi food carries its source tier, version, portion conversion and review status, so every calorie in a participant's log can be traced back.</p></div></div>
+   <div class="gv">
+    <section class="panel"><div class="panel-h"><h2>Working food list</h2><span class="note">Values are illustrative until validated</span></div>
+     <div class="scroll-x"><table class="tbl"><thead><tr><th>Food</th><th>Source tier</th><th>Portion</th><th>Energy</th><th>Two-person review</th><th>Note</th></tr></thead><tbody>
+     ${rows.map(r=>`<tr><td><b>${r[0]}</b><span class="ar" lang="ar">${r[1]}</span></td><td><span class="src">${r[2]}</span></td><td>${r[3]}</td><td class="num">${r[4]}</td>
+       <td><span class="rev" aria-label="${r[5]} of 2 reviewers"><i class="${r[5]>0?"on":""}"></i><i class="${r[5]>1?"on":""}"></i></span> <span class="note">${r[5]}/2</span></td><td class="note">${r[6]}</td></tr>`).join("")}
+     </tbody></table></div></section>
+    <section class="panel"><div class="panel-h"><h2>Source hierarchy</h2><span class="note">use the highest tier that fits</span></div>
+     <div class="panel-b ladder">
+      <div class="rung"><span class="n">1</span><div><h3>FAO/INFOODS Middle East tables</h3><p>Regional ingredients and foods. Apply FAO/INFOODS matching, unit-conversion and quality checks; record table and version.</p></div></div>
+      <div class="rung"><span class="n">2</span><div><h3>Saudi Food Composition Tables (SFDA)</h3><p>Analysed traditional dishes where identity, recipe and portion reasonably match. Document every adaptation.</p></div></div>
+      <div class="rung"><span class="n">3</span><div><h3>USDA FoodData Central</h3><p>Generic raw ingredients when no regional value exists. Borrowed or imputed values are flagged.</p></div></div>
+      <div class="rung"><span class="n">4</span><div><h3>Iraqi packaged-food labels</h3><p>Brand, serving size, label date and a photo. Ambiguous labels are excluded.</p></div></div>
+      <div class="rung"><span class="n">5</span><div><h3>Standardised Iraqi recipes</h3><p>Weighed ingredients, cooking yield and portion size. Released only after review by a nutrition professional and a trained researcher.</p></div></div>
+     </div></section>
+   </div>`;
+}
+
+function vGov(){
+  const roles = ["Participant","Clinical pharmacist","Dietitian / physician","PI / research team","Statistician","Software developer"];
+  const cols = ["Own app data","Identifiable profile","Clinical values","Messages","Research export"];
+  const M = [
+    [["full","own"],["full","own"],["full","own"],["full","own"],["none","—"]],
+    [["part","assigned"],["part","assigned"],["part","assigned"],["part","assigned"],["none","—"]],
+    [["part","referred"],["part","referred"],["part","referred"],["part","referred"],["none","—"]],
+    [["none","—"],["none","linkage key only"],["part","coded"],["none","—"],["part","coded"]],
+    [["none","—"],["none","—"],["part","de-identified"],["none","—"],["part","de-identified"]],
+    [["none","—"],["none","—"],["none","no live data"],["none","—"],["none","—"]],
+  ];
+  return `<div class="view-head"><div><div class="eyebrow">Blueprint §10.2 and §10.5 · الحوكمة</div>
+    <h1>Governance & access</h1><p>Least-privilege access with named accounts and audit logs. Prototype work uses synthetic data only. Live data will be hosted in a USM-approved research environment in Malaysia, with the provider still to be confirmed.</p></div></div>
+   <div class="gv">
+    <section class="panel"><div class="panel-h"><h2>Role-based access</h2><span class="note">MFA for every staff account · no shared logins</span></div>
+     <div class="scroll-x"><table class="tbl rbac"><thead><tr><th>Role</th>${cols.map(c=>`<th>${c}</th>`).join("")}</tr></thead><tbody>
+      ${roles.map((r,i)=>`<tr><td><b>${r}</b></td>${M[i].map(([k,t])=>`<td class="cell"><span class="lvl l-${k}">${t}</span></td>`).join("")}</tr>`).join("")}
+     </tbody></table></div>
+     <div class="panel-b" style="border-top:1px solid var(--rule)">
+      <div class="ctl"><b>In transit</b><span>TLS 1.2 or higher for app, API and web traffic.</span></div>
+      <div class="ctl"><b>At rest</b><span>AES-256 or equivalent, including backups.</span></div>
+      <div class="ctl"><b>Identity</b><span>Study ID in the research database. Linkage key stored separately with restricted access.</span></div>
+      <div class="ctl"><b>Third parties</b><span>No advertising or analytics SDKs. No identifiable health data sent out. Any service disclosed in consent.</span></div>
+      <div class="ctl"><b>Audit</b><span>Access and event logs, a breach-response process, and retention per JEPeM/USM protocol.</span></div>
+     </div></section>
+    <div class="grid">
+     <section class="panel"><div class="panel-h"><h2>Tele-support team</h2></div><div class="panel-b staff">
+      <div><span class="ic">Ph</span><span><b>Clinical pharmacist · primary</b><span>Medication and adherence review, routine messages, gate reviews, first look at priority flags.</span></span></div>
+      <div><span class="ic">Dt</span><span><b>Dietitian · consult</b><span>Nutrition-specific issues, complex meal plans, food allergy or intolerance.</span></span></div>
+      <div><span class="ic">Md</span><span><b>Physician · escalation</b><span>Red flags, diagnostic uncertainty, prescribing decisions, deterioration.</span></span></div>
+     </div></section>
+     <section class="panel"><div class="panel-h"><h2>Response targets</h2></div><div class="panel-b" style="padding-top:4px">
+      <div class="ctl"><b>Routine</b><span>1 working day</span></div>
+      <div class="ctl"><b>Priority flag</b><span>4 working hours inside the window</span></div>
+      <div class="ctl"><b>BP &gt;180/120, no symptoms</b><span>Same working day</span></div>
+      <div class="ctl"><b>After hours</b><span>Automated emergency and referral advice stays on. No promise of real-time review. Items wait for the next window.</span></div>
+     </div></section>
+    </div>
+   </div>`;
+}
+
+/* ---------- wiring ---------- */
+const VIEWS = {overview:vOverview, queue:vQueue, safety:vSafety, research:vResearch, food:vFood, governance:vGov};
+function current(){ const h = location.hash.replace("#",""); return VIEWS[h] ? h : "overview"; }
+function render(){
+  const v = current();
+  document.querySelectorAll("nav.tabs a").forEach(a => a.setAttribute("aria-current", a.getAttribute("href")==="#"+v ? "page" : "false"));
+  $("#view").innerHTML = VIEWS[v]();
+  if (v==="safety") { runGate(); runBP(); runWt(); }
+}
+function runGate(){
+  const g = id => document.getElementById(id);
+  const x = {sex:g("g-sex").value, age:+g("g-age").value, h:+g("g-h").value, w:+g("g-w").value, act:+g("g-act").value,
+    preg:g("g-preg").checked, bf:g("g-bf").checked, ed:g("g-ed").checked, bar:g("g-bar").checked, ins:g("g-ins").checked, glp:g("g-glp").checked};
+  const o = $("#gateOut");
+  if (!(x.age>=18 && x.h>=130 && x.w>=40)) { o.className="out"; o.innerHTML="<p>Enter age 18 or over, height and weight to calculate.</p>"; return; }
+  const r = calorieGate(x);
+  const base = `<p class="note">BMI ${r.bmi.toFixed(1)} · Mifflin–St Jeor estimate ${fmt(Math.round(r.tdee))} kcal/day maintenance · floor ${fmt(r.floor)} kcal</p>`;
+  if (r.status==="hold"){
+    o.className="out hold";
+    o.innerHTML = `<div class="eyebrow">Target withheld</div><div class="big">No automated target</div>
+      <ul>${r.reasons.map(z=>`<li><b>${z[0]}.</b> ${z[1]}</li>`).join("")}${r.cautions.map(z=>`<li><b>${z[0]}.</b> ${z[1]}</li>`).join("")}</ul>${base}`;
+  } else if (r.status==="review"){
+    o.className="out prio";
+    o.innerHTML = `<div class="eyebrow">Pharmacist review before display</div><div class="big num">${fmt(Math.round(r.lo/10)*10)}–${fmt(Math.round(r.hi/10)*10)} <small>kcal/day, held</small></div>
+      <ul>${r.cautions.map(z=>`<li><b>${z[0]}.</b> ${z[1]}</li>`).join("")}${r.noDeficit?`<li><b>Little room above the floor.</b> Maintenance is within 250 kcal of the ${fmt(r.floor)} kcal floor; an individual plan is needed.</li>`:""}</ul>${base}`;
+  } else {
+    o.className="out ok";
+    o.innerHTML = `<div class="eyebrow">Eligible · target shown to participant</div><div class="big num">${fmt(Math.round(r.lo/10)*10)}–${fmt(Math.round(r.hi/10)*10)} <small>kcal/day</small></div>
+      <p>Moderate 500–750 kcal/day deficit${r.floorBound?`, raised to the ${fmt(r.floor)} kcal floor`:""}. Activity and education plan included.</p>${base}
+      <p class="note">The blueprint does not name an energy equation. Mifflin–St Jeor is a placeholder for the expert panel to confirm.</p>`;
+  }
+}
+function runBP(){
+  const g = id => document.getElementById(id), s = +g("b-s").value, d = +g("b-d").value, rep = g("b-rep").checked;
+  const sx = ["b-x1","b-x2","b-x3","b-x4","b-x5"].some(i=>g(i).checked), o = $("#bpOut"), high = s>180 || d>120;
+  const after = !inWindow(now());
+  if (!s || !d){ o.className="out"; o.innerHTML="<p>Enter both readings.</p>"; return; }
+  if (high && sx){ o.className="out emer"; o.innerHTML=`<div class="eyebrow">Level 1 · emergency</div><div class="big">Seek emergency care now</div><p>Shown instantly: do not wait for tele-support. Local emergency instructions for the study site are displayed. A priority record goes to the study team for documentation; staff response is not emergency care.</p>${rep?"":`<p class="note">With new severe symptoms, the warning shows without waiting for a repeat reading.</p>`}`; }
+  else if (high && !rep){ o.className="out prio"; o.innerHTML=`<div class="eyebrow">Repeat needed</div><div class="big num">${s}/${d}</div><p>Rest for at least 1 minute and measure again. If still above 180/120, the app will advise prompt professional contact.</p>`; }
+  else if (high){ o.className="out prio"; o.innerHTML=`<div class="eyebrow">Level 2 · priority</div><div class="big num">${s}/${d} <small>mmHg</small></div><p>Advise contacting a healthcare professional as soon as possible. No automated treatment advice.</p><p>${after?`<b>After hours:</b> participant told not to wait for the app and to seek urgent professional advice. Queued for ${stamp(nextOpen(now()))}.`:`Highest non-emergency queue · review by ${stamp(sameDayClose(now()))} today.`}</p>`; }
+  else { o.className="out ok"; o.innerHTML=`<div class="eyebrow">No red flag</div><div class="big num">${s}/${d} <small>mmHg</small></div><p>Logged as self-reported. ${sx?"Symptoms without a severe reading still deserve care: the app advises contacting a professional if symptoms are new or worrying.":"Visible in the next scheduled review."}</p>`; }
+}
+function runWt(){
+  const g = id => document.getElementById(id), w14=+g("w-14").value, w7=+g("w-7").value, w3=+g("w-3").value, w0=+g("w-0").value;
+  const sup=g("w-sup").checked, oed=g("w-oed").checked, sob=g("w-sob").checked, sev=g("w-sev").checked, o=$("#wtOut");
+  if (![w14,w7,w3,w0].every(v=>v>0)){ o.className="out"; o.innerHTML="<p>Enter all four weights.</p>"; return; }
+  const l1 = w14-w7, l2 = w7-w0, gain3 = w0-w3;
+  const rapidLoss = !sup && ((l1>1.0 && l2>1.0) || l1>2.0 || l2>2.0);
+  const rapidGain = gain3 >= 2.0;
+  const fig = `<p class="note num">Week 1: ${l1>=0?"−":"+"}${Math.abs(l1).toFixed(1)} kg · Week 2: ${l2>=0?"−":"+"}${Math.abs(l2).toFixed(1)} kg · Last 3 days: ${gain3>=0?"+":"−"}${Math.abs(gain3).toFixed(1)} kg</p>`;
+  if (sev && (rapidGain || sob)){ o.className="out emer"; o.innerHTML=`<div class="eyebrow">Level 1 · emergency</div><div class="big">Seek emergency care now</div><p>Severe breathlessness or chest pain triggers immediate emergency advice.</p>${fig}`; return; }
+  if (rapidGain){ o.className="out prio"; o.innerHTML=`<div class="eyebrow">Level 2 · rapid unexplained gain</div><div class="big num">+${gain3.toFixed(1)} <small>kg in 3 days</small></div><p>Symptom check prompted; prompt professional contact advised. ${oed||sob?"Oedema or breathlessness present: <b>physician escalation</b> considered.":"Priority review within 4 working hours."}</p><p class="note">A safety flag, not a diagnosis.</p>${fig}`; return; }
+  if (rapidLoss){ o.className="out prio"; o.innerHTML=`<div class="eyebrow">Level 2 · potentially excessive loss</div><div class="big num">−${Math.max(l1,l2).toFixed(1)} <small>kg in a week</small></div><p>Further automated calorie reduction paused. App asks about symptoms, medicine changes, intake, vomiting or diarrhoea, and dehydration. Pharmacist review within 1 working day.</p><p class="note">Guidance favours about 0.45–0.9 kg per week.</p>${fig}`; return; }
+  o.className="out ok"; o.innerHTML=`<div class="eyebrow">Within the expected range</div><div class="big">No flag</div><p>${sup?"Clinician-supervised plan: the rapid-loss rule does not apply.":"Change is within the protocol's gradual range."}</p>${fig}`;
+}
+function addAudit(id, text){ (S.audit[id] = S.audit[id] || []).push([hhmm(now()), text]); }
+
+document.addEventListener("click", e => {
+  const qb = e.target.closest("[data-q]");
+  if (qb){ S.sel = qb.dataset.q; if (current()!=="queue") location.hash = "queue"; else render(); return; }
+  const f = e.target.closest("[data-f]"); if (f){ S.filter = f.dataset.f; render(); return; }
+  const act = e.target.closest("[data-act]");
+  if (act){ const a = act.dataset.act, txt = ($("#reply")||{}).value || "";
+    if (a==="Replied" && !txt.trim()){ $("#reply").focus(); $("#reply").placeholder = "اكتب الرد أولاً · write a reply first"; return; }
+    addAudit(S.sel, `${a} by clinical pharmacist CP-02${a==="Replied"?` · "${txt.trim().slice(0,80)}"`:""}`);
+    if (a!=="Replied") S.done[S.sel] = a; render(); return; }
+  const cup = e.target.closest("[data-cup]");
+  if (cup){ const i = +cup.dataset.cup, nv = i+1===S.water ? i : i+1; if (nv > S.water) award((nv-S.water)*5); S.water = nv; render(); return; }
+  const tk = e.target.closest("[data-task]");
+  if (tk){ const k = tk.dataset.task; S.tasks[k] = !S.tasks[k]; if (S.tasks[k]) award(+(tk.querySelector(".pt").textContent.replace(/[^\d٠-٩]/g,"").replace(/[٠-٩]/g,c=>"٠١٢٣٤٥٦٧٨٩".indexOf(c)))); render(); return; }
+  const go = e.target.closest("[data-goto]"); if (go){ S.sel = "q7"; location.hash = go.dataset.goto; }
+});
+let toastMsg = "";
+function award(p){
+  const room = Math.max(0, 40 - S.logPts), got = Math.min(room, p);
+  S.logPts += got; S.pts += got;
+  toastMsg = got < p ? "وصلتِ سقف نقاط اليوم. استمري بالتسجيل، فهو مفيد لكِ." : "+" + AR(got) + " نقاط";
+  setTimeout(()=>{ const t = $("#toast"); if (t) t.textContent = toastMsg; }, 0);
+}
+document.addEventListener("input", e => {
+  if (e.target.closest("#gateF")) runGate();
+  else if (e.target.closest("#bpF")) runBP();
+  else if (e.target.closest("#wtF")) runWt();
+});
+document.addEventListener("submit", e => e.preventDefault());
+$("#clock").value = S.clock;
+$("#clock").addEventListener("change", e => { S.clock = e.target.value; store.set("mz-clock", S.clock); render(); });
+window.addEventListener("hashchange", () => { render(); window.scrollTo(0,0); });
+render();
+})();
+</script>
+
+</body>
+</html>
