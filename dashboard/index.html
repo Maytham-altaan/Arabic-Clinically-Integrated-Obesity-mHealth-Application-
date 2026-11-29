@@ -308,7 +308,68 @@ details.more[open]>summary::before{content:"\2212"}
 .role .d{font-size:12.5px;color:var(--ink-2)}
 .who{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--band-soft)}
 .who button{background:transparent;border:1px solid rgba(255,255,255,.3);color:#fff;border-radius:var(--r);padding:4px 10px;font-size:12px;cursor:pointer}
+main.p-mode{padding:0}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;align-items:start}
+@media (max-width:1100px){.two{grid-template-columns:minmax(0,1fr)}}
+.papp{max-width:520px;margin:0 auto;min-height:100vh;background:var(--panel);display:flex;flex-direction:column;border-inline:1px solid var(--rule)}
+.p-top{position:sticky;top:env(safe-area-inset-top,0px);z-index:10;display:flex;align-items:center;gap:8px;padding:10px max(16px,env(safe-area-inset-right,0px)) 10px max(16px,env(safe-area-inset-left,0px));background:var(--band);color:#fff;border-bottom:3px solid var(--band-ink)}
+.p-brand{font-family:var(--f-kufi);font-weight:700;color:var(--band-ink);font-size:21px}
+.p-title{font-size:12.5px;color:var(--band-soft);flex:1;min-width:0}
+.p-icon{background:transparent;border:1px solid rgba(255,255,255,.32);color:#fff;border-radius:999px;height:34px;min-width:34px;padding:0 10px;display:inline-flex;align-items:center;justify-content:center;gap:6px;cursor:pointer;position:relative;font-size:12px}
+.p-icon .badge{position:absolute;top:-5px;inset-inline-end:-5px;background:var(--emer);color:#fff;border-radius:999px;font-size:10px;min-width:17px;height:17px;display:grid;place-items:center;padding:0 4px}
+.p-body{flex:1;padding:16px max(16px,env(safe-area-inset-right,0px)) 24px max(16px,env(safe-area-inset-left,0px));display:grid;gap:12px;align-content:start}
+.p-body .toast:empty{display:none}
+.p-body .toast{background:var(--rout-bg);color:var(--rout);border-radius:10px;padding:8px 12px;font-size:12.5px;font-weight:600}
+.p-nav{position:sticky;bottom:0;display:grid;grid-template-columns:repeat(5,1fr);border-top:1px solid var(--rule);background:var(--panel);padding:6px 6px calc(8px + env(safe-area-inset-bottom,0px))}
+.p-nav button{background:none;border:0;padding:6px 2px;font-size:11.5px;color:var(--ink-3);cursor:pointer;border-radius:10px;display:flex;flex-direction:column;align-items:center;gap:2px}
+.p-nav button.on{color:var(--lapis);font-weight:700;background:var(--sunk)}
+.p-h1{font-family:var(--f-kufi);font-size:24px;font-weight:600;margin:0}
+.p-h1 small{display:block;font-family:var(--f-text);font-size:12px;color:var(--ink-3);font-weight:400;margin-top:2px}
+.p-card{border:1px solid var(--rule);border-radius:14px;padding:14px;background:var(--panel);display:grid;gap:9px;min-width:0}
+.p-card h3{font-size:14px;margin:0;display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.p-card h3 span{font-size:12px;color:var(--ink-3);font-weight:500}
+.p-lbl{font-size:12.5px;color:var(--ink-2);display:grid;gap:4px;min-width:0}
+.p-lbl small{color:var(--ink-3);font-size:11px}
+.seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:6px}
+.seg button{border:1px solid var(--rule);background:var(--ground);border-radius:10px;padding:9px;cursor:pointer;font-size:13px}
+.seg button[aria-pressed="true"]{border-color:var(--lapis);background:var(--gate-bg);color:var(--lapis);font-weight:700}
+.checks{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.checks label{display:flex;gap:8px;align-items:flex-start;font-size:12.5px;border:1px solid var(--rule);border-radius:10px;padding:8px;cursor:pointer;min-width:0}
+.checks input{accent-color:var(--glaze);margin-top:2px;flex:none}
+.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:4px}
+.steps i{height:5px;border-radius:3px;background:var(--sunk)} .steps i.on{background:var(--glaze)}
+.p-err{color:var(--emer);font-size:12.5px}
+.p-err:empty{display:none}
+.big-num{font-family:var(--f-kufi);font-size:34px;font-weight:600;line-height:1}
+.trio{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;text-align:center}
+.trio div{background:var(--sunk);border-radius:10px;padding:8px 4px}
+.trio b{display:block;font-family:var(--f-kufi);font-size:20px;font-weight:600}
+.trio span{font-size:11px;color:var(--ink-3)}
+.p-note{border-radius:12px;padding:10px 12px;background:var(--gate-bg);font-size:13px;display:grid;gap:6px;border-inline-start:4px solid var(--lapis)}
+.p-note small{color:var(--ink-3);font-size:11px}
+.list-row{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 0;border-top:1px dashed var(--rule);font-size:13px}
+.list-row:first-child{border-top:0}
+.pick{display:grid;gap:6px;max-height:280px;overflow-y:auto}
+.pick button{display:flex;justify-content:space-between;gap:8px;text-align:right;border:1px solid var(--rule);background:var(--panel);border-radius:10px;padding:8px 10px;cursor:pointer;font-size:13px}
+.pick button[aria-pressed="true"]{border-color:var(--lapis);background:var(--gate-bg)}
+.stepper{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.stepper button{width:34px;height:34px;border-radius:50%;border:1px solid var(--rule);background:var(--ground);cursor:pointer;font-size:18px;line-height:1}
+.chips-row{display:flex;gap:6px;flex-wrap:wrap}
+.chips-row button{border:1px solid var(--rule);background:var(--ground);border-radius:999px;padding:5px 12px;font-size:12.5px;cursor:pointer}
+.chips-row button[aria-pressed="true"]{background:var(--lapis);color:var(--on-lapis);border-color:var(--lapis)}
+.pt-grid{display:grid;grid-template-columns:290px minmax(0,1fr);gap:16px;align-items:start}
+.pt-item{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 8px;width:100%;text-align:start;background:none;border:0;border-bottom:1px solid var(--rule);padding:10px 16px;cursor:pointer}
+.pt-item[aria-current="true"],.pt-item:hover{background:var(--sunk)}
+.pt-item b{font-size:13.5px} .pt-item>span{font-size:12px;color:var(--ink-3)}
+.live{display:inline-flex;align-items:center;gap:5px;font-size:11px;font-weight:700;color:var(--rout);letter-spacing:.04em}
+.live::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--rout)}
+.feed{list-style:none;margin:0;padding:0;font-size:12.5px}
+.feed li{display:grid;grid-template-columns:44px 12px minmax(0,1fr);gap:8px;padding:7px 0;border-top:1px solid var(--rule);align-items:start}
+.feed li:first-child{border-top:0}
+.feed time{font-family:var(--f-mono);font-size:11px;color:var(--ink-3)}
+.feed i{width:9px;height:9px;border-radius:50%;margin-top:5px;display:block}
 @media (max-width:1100px){
+  .pt-grid{grid-template-columns:minmax(0,1fr)}
   .bmi-grid{grid-template-columns:minmax(0,1fr)}
   .ov{grid-template-columns:minmax(0,1fr)}
   .phone-wrap{position:static}
@@ -466,6 +527,7 @@ const CLS = {
   bp:{en:"Blood-pressure medicine",ar:"خافض ضغط",gate:null,fu:["Prompt to log blood pressure twice a week","Linked to the BP red-flag rule"],fuAr:["تذكير بقياس الضغط مرتين بالأسبوع"],ph:"Read BP logs with the medicine in mind"},
   statin:{en:"Statin",ar:"خافض دهون",gate:null,fu:["Dose reminder","Lipids flagged for the 6- and 12-month visits"],fuAr:["تذكير بالجرعة","متابعة الدهون بعد ٦ و١٢ شهر"],ph:"Adherence and lipid follow-up"},
   wtgain:{en:"May increase weight",ar:"قد يزيد الوزن",gate:null,fu:["Weight trend read with this medicine in mind"],fuAr:["الصيدلاني ياخذ هذا الدواء بالحسبان عند قراءة الوزن"],ph:"Interpret weight change; discuss with the prescriber if needed"},
+  aom:{en:"Anti-obesity (orlistat)",ar:"دواء سمنة (أورليستات)",gate:null,fu:["Stomach side-effect questions","Multivitamin timing reminder"],fuAr:["أسئلة عن اضطراب المعدة","تذكير بموعد الفيتامينات"],ph:"Review stomach tolerance and fat-soluble vitamin advice"},
   other:{en:"Other",ar:"أخرى",gate:null,fu:["Dose reminder if taken long term"],fuAr:["تذكير بالجرعة"],ph:"Verify; adherence if long term"}
 };
 const DRUGS = {
@@ -474,8 +536,8 @@ const DRUGS = {
   diamicron:{b:"Diamicron MR",ba:"دياميكرون",g:"gliclazide",ga:"غليكلازيد",c:"su",d:["30 mg","60 mg"],f:0},
   lantus:{b:"Lantus",ba:"لانتوس",g:"insulin glargine",ga:"إنسولين غلارجين",c:"insulin",d:["10 units","16 units","24 units"],f:0},
   ozempic:{b:"Ozempic",ba:"أوزمبيك",g:"semaglutide",ga:"سيماغلوتايد",c:"glp1",d:["0.25 mg","0.5 mg","1 mg","2 mg"],f:3},
-  saxenda:{b:"Saxenda",ba:"ساكسندا",g:"liraglutide",ga:"ليراغلوتايد",c:"glp1",d:["0.6 mg","1.2 mg","1.8 mg","2.4 mg","3 mg"],f:0},
-  mounjaro:{b:"Mounjaro",ba:"مونجارو",g:"tirzepatide",ga:"تيرزيباتايد",c:"glp1",d:["2.5 mg","5 mg","7.5 mg","10 mg"],f:3},
+  saxenda:{b:"Saxenda",ba:"ساكسندا",g:"liraglutide",ga:"ليراغلوتايد",c:"glp1",d:["0.6 mg","1.2 mg","1.8 mg","2.4 mg","3 mg"],f:0,ob:1},
+  mounjaro:{b:"Mounjaro",ba:"مونجارو",g:"tirzepatide",ga:"تيرزيباتايد",c:"glp1",d:["2.5 mg","5 mg","7.5 mg","10 mg"],f:3,ob:1},
   jardiance:{b:"Jardiance",ba:"جارديانس",g:"empagliflozin",ga:"إمباغليفلوزين",c:"sglt2",d:["10 mg","25 mg"],f:0},
   norvasc:{b:"Norvasc",ba:"نورفاسك",g:"amlodipine",ga:"أملوديبين",c:"bp",d:["5 mg","10 mg"],f:0},
   cozaar:{b:"Cozaar",ba:"كوزار",g:"losartan",ga:"لوسارتان",c:"bp",d:["50 mg","100 mg"],f:0},
@@ -484,43 +546,112 @@ const DRUGS = {
   crestor:{b:"Crestor",ba:"كريستور",g:"rosuvastatin",ga:"روزوفاستاتين",c:"statin",d:["5 mg","10 mg","20 mg"],f:0},
   pred:{b:"Prednisolone",ba:"بريدنيزولون",g:"prednisolone",ga:"بريدنيزولون",c:"wtgain",d:["5 mg","10 mg","20 mg"],f:0},
   zyprexa:{b:"Zyprexa",ba:"زيبريكسا",g:"olanzapine",ga:"أولانزابين",c:"wtgain",d:["5 mg","10 mg"],f:0},
+  wegovy:{b:"Wegovy",ba:"ويغوفي",g:"semaglutide",ga:"سيماغلوتايد",c:"glp1",d:["0.25 mg","0.5 mg","1 mg","1.7 mg","2.4 mg"],f:3,ob:1},
+  xenical:{b:"Xenical",ba:"زينيكال",g:"orlistat",ga:"أورليستات",c:"aom",d:["120 mg"],f:2,ob:1},
   vitd:{b:"Vitamin D3",ba:"فيتامين د٣",g:"colecalciferol",ga:"كوليكالسيفيرول",c:"other",d:["50,000 IU"],f:3}
 };
 const FREQ = [["مرة يومياً","once daily"],["مرتين يومياً","twice daily"],["ثلاث مرات يومياً","three times daily"],["مرة أسبوعياً","once weekly"]];
 const TIMES = [["صباحاً","morning"],["مع الفطور والعشاء","with breakfast and dinner"],["مساءً","evening"],["قبل النوم","bedtime"]];
 const ROLES = {
-  pharm:{name:"Clinical pharmacist",ar:"الصيدلاني السريري",id:"CP-02",ic:"Ph",tabs:["overview","queue","meds","bmi","safety"],d:"Follows up assigned participants: alerts, messages, medicines and BMI."},
-  sup:{name:"Supervisor / PI",ar:"المشرف",id:"PI-01",ic:"PI",tabs:["research","bmi","safety","data"],d:"Coded study data and progress reports only. No names, messages or medicine details."}
+  patient:{name:"Patient",ar:"المستخدم",d:"Register, set a target weight, log meals and activity, and receive messages from the care team."},
+  sup:{name:"Supervisor",ar:"المشرف",tabs:["overview","patients","queue","meds","bmi","safety","research","data"],d:"Care-team dashboard: every patient's entries, medicine checks, target weights and notifications."}
 };
-const TABS = {overview:"Overview",queue:"Care queue",meds:"Medicines",bmi:"BMI",safety:"Safety rules",research:"Research",data:"Data &amp; privacy"};
+const TABS = {overview:"Dashboard",patients:"Patients",queue:"Care queue",meds:"Medicines",bmi:"BMI",safety:"Rules",research:"Research",data:"Data &amp; privacy"};
+const COMORB = [["t2d","السكري النوع الثاني","Type 2 diabetes"],["pre","مقدمات السكري","Prediabetes"],["htn","ارتفاع ضغط الدم","Hypertension"],["lipid","ارتفاع الدهون","Dyslipidaemia"],["nafld","الكبد الدهني","Fatty liver"],["osa","انقطاع النفس أثناء النوم","Sleep apnoea"],["pcos","تكيّس المبايض","PCOS"],["cvd","أمراض القلب","Heart disease"],["oa","خشونة المفاصل","Osteoarthritis"],["thy","قصور الغدة الدرقية","Hypothyroidism"],["dep","اكتئاب أو قلق","Depression or anxiety"]];
+const PSH = [["bariatric12","عملية سمنة خلال آخر ١٢ شهر","Bariatric surgery in the last 12 months"],["bariatricOld","عملية سمنة قبل أكثر من سنة","Bariatric surgery over 12 months ago"],["chole","استئصال المرارة","Cholecystectomy"],["cs","ولادة قيصرية","Caesarean section"],["ortho","عملية عظام أو مفاصل","Orthopaedic surgery"],["cardiac","عملية قلب أو قسطرة","Cardiac surgery or stent"]];
+const ACTLV = [[1.2,"قليل الحركة","Sedentary"],[1.375,"نشاط خفيف","Light"],[1.55,"نشاط متوسط","Moderate"],[1.725,"نشاط عالي","Active"]];
+const MEALS = [["b","الفطور","Breakfast"],["l","الغداء","Lunch"],["d","العشاء","Dinner"],["s","وجبة خفيفة","Snack"]];
+/* example energy values for the demo only, not validated (Blueprint §11.1) */
+const FOODS = {
+  samoon:{ar:"صمون عراقي",en:"Iraqi samoon bread",por:"قطعة",kcal:250}, khubz:{ar:"خبز عربي",en:"Flatbread",por:"رغيف",kcal:170},
+  timman:{ar:"تمن أبيض",en:"White rice",por:"كوب مطبوخ",kcal:205}, bamya:{ar:"مرقة باميا",en:"Okra stew",por:"صحن",kcal:220},
+  fasolia:{ar:"مرقة فاصوليا",en:"Bean stew",por:"صحن",kcal:240}, dolma:{ar:"دولمة",en:"Dolma",por:"٥ قطع",kcal:300},
+  kubba:{ar:"كبة حلب",en:"Kubba halab",por:"قطعة",kcal:190}, masgouf:{ar:"مسگوف",en:"Masgouf (grilled carp)",por:"١٥٠ غم",kcal:280},
+  tikka:{ar:"تكة دجاج",en:"Chicken tikka",por:"سيخ",kcal:220}, kebab:{ar:"كباب",en:"Kebab",por:"سيخ",kcal:290},
+  falafel:{ar:"فلافل",en:"Falafel",por:"٥ أقراص",kcal:285}, egg:{ar:"بيض مسلوق",en:"Boiled egg",por:"بيضة",kcal:78},
+  laban:{ar:"لبن",en:"Yoghurt drink (laban)",por:"كوب",kcal:120}, geymar:{ar:"گيمر",en:"Geymar (clotted cream)",por:"ملعقة كبيرة",kcal:100},
+  dates:{ar:"تمر",en:"Dates",por:"٣ حبات",kcal:70}, teaS:{ar:"شاي بالسكر",en:"Tea with sugar",por:"استكان",kcal:40},
+  tea:{ar:"شاي بدون سكر",en:"Tea, no sugar",por:"استكان",kcal:2}, salad:{ar:"سلطة خضراء",en:"Green salad",por:"صحن",kcal:50},
+  orange:{ar:"برتقال",en:"Orange",por:"حبة",kcal:60}, kleicha:{ar:"كليچة",en:"Kleicha",por:"قطعة",kcal:120},
+  juice:{ar:"عصير برتقال",en:"Orange juice",por:"كوب",kcal:110}, cola:{ar:"مشروب غازي",en:"Soft drink",por:"علبة",kcal:140}
+};
+/* MET values (approximate, Compendium of Physical Activities) */
+const ACTS = {
+  walk:{ar:"مشي عادي",en:"Walking, normal pace",met:3.0}, brisk:{ar:"مشي سريع",en:"Brisk walking",met:4.3},
+  jog:{ar:"هرولة",en:"Jogging",met:7.0}, bike:{ar:"دراجة هوائية (خفيف)",en:"Cycling, light",met:4.0},
+  swim:{ar:"سباحة",en:"Swimming, leisure",met:6.0}, home:{ar:"تمارين منزلية",en:"Home exercises",met:3.8},
+  stairs:{ar:"صعود الدرج",en:"Climbing stairs",met:4.0}, house:{ar:"أعمال منزلية",en:"Housework",met:3.3},
+  football:{ar:"كرة قدم",en:"Football",met:7.0}, garden:{ar:"عمل بالحديقة",en:"Gardening",met:3.8}
+};
+const NPAGES = [["home","الرئيسية","Home"],["food","الطعام","Food"],["activity","النشاط","Activity"],["meds","الأدوية","Medicines"]];
+const NTPL = ["أحسنت! استمر على هذا المستوى من النشاط.","تذكير: سجّل وجباتك اليوم حتى نتابع معك.","يرجى قياس وزنك صباح الخميس وتسجيله.","راجعنا أدويتك. يرجى فتح صفحة الأدوية.","حاول تمشي ١٠ دقائق بعد كل وجبة رئيسية."];
 
-const S = { clock: store.get("mz-clock") || "sun", sel: "q1", filter: "all", done: {}, audit: {}, water: 5, pts: 340, logPts: 15, tasks: {t1:true,t2:false,t3:false,"dose-1":true},
-  role: store.get("mz-role"), phTab: "today", draft: null, nextMed: 3,
-  meds: [{id:1,k:"glucophage",dose:"500 mg",f:1,t:1,ver:true,rel:true,photo:true,q:null},{id:2,k:"vitd",dose:"50,000 IU",f:3,t:0,ver:false,rel:true,photo:false,q:null}] };
-if (!ROLES[S.role]) S.role = null;
+const S = { clock: store.get("mz-clock") || "sun", sel: "q1", filter: "all", done: {}, audit: {},
+  role: null, pPage: "home", obStep: 0, ob: {}, draft: null, foodPick: null, foodQ: "", qty: 1, meal: "b", actPick: null, min: 20,
+  supSel: "P-DEMO", npage: "home", confirmReset: false };
+const DKEY = "mz-demo-v1", DEMO = "P-DEMO";
+const D0 = () => ({profile:null, step:1, meds:[], nextId:1, target:null, weights:[], food:[], acts:[], notes:[], feed:[]});
+function loadD(){ try { const x = JSON.parse(store.get(DKEY) || "null"); return x && typeof x === "object" ? Object.assign(D0(), x) : D0(); } catch(e){ return D0(); } }
+let D = loadD();
+const save = () => store.set(DKEY, JSON.stringify(D));
+const nid = () => D.nextId++;
+function logFeed(type, text){ D.feed.unshift({at:Date.now(), type, text}); if (D.feed.length > 300) D.feed.length = 300; }
+const isToday = t => new Date(t).toDateString() === new Date().toDateString();
+const hm = t => new Date(t).toLocaleTimeString("en-GB",{hour:"2-digit",minute:"2-digit"});
+const agoEn = t => { const m = Math.round((Date.now()-t)/60000); return m < 1 ? "just now" : m < 60 ? m+" min ago" : m < 1440 ? Math.round(m/60)+" h ago" : Math.round(m/1440)+" d ago"; };
+const curW = () => D.weights.length ? D.weights[D.weights.length-1].kg : (D.profile ? D.profile.w : 0);
+const foodK = x => Math.round(FOODS[x.f].kcal * x.qty);
+const kcalMin = (met, kg) => met * 3.5 * kg / 200;
+const sum = (a, f) => a.reduce((t, x) => t + f(x), 0);
+const todayFood = () => D.food.filter(x => isToday(x.at));
+const todayActs = () => D.acts.filter(x => isToday(x.at));
+const weekMin = () => sum(D.acts.filter(x => Date.now() - x.at < 7*DAY), x => x.min);
+const unread = page => D.notes.filter(n => !n.read && (!page || n.page === page));
+function sendNote(page, text, feedText, type){ D.notes.unshift({id:nid(), at:Date.now(), page, text, read:false}); logFeed(type || "note", `${feedText} (${NPAGES.find(x=>x[0]===page)[2]} page)`); save(); }
+
 function medQueue(m, ago){
   const d = DRUGS[m.k], c = CLS[d.c], id = "m" + m.id;
-  QUEUE.push({id, pid:"P-0147", lv: c.gate ? "gate" : "rout", ago, title:`New medicine entered: ${d.b} ${m.dose} (${c.en})`,
-    auto: c.gate==="hold" ? "Entered by the participant. Automated calorie target withheld; low-blood-sugar symptom questions scheduled."
-        : c.gate==="caution" ? "Entered by the participant. Caution flag set and standard calorie target held; weekly nausea and fluid questions scheduled."
-        : `Entered by the participant. Scheduled: ${c.fu.join("; ").toLowerCase()}.`,
+  QUEUE.push({id, pid:DEMO, lv: c.gate && !m.rel ? "gate" : "rout", ago, title:`New medicine entered: ${d.b} ${m.dose} (${c.en})`,
+    auto: c.gate==="hold" ? "Entered by the patient. Automated calorie target withheld; low-blood-sugar symptom questions scheduled."
+        : c.gate==="caution" ? "Entered by the patient. Caution flag set and standard calorie target held; weekly nausea and fluid questions scheduled."
+        : `Entered by the patient. Scheduled: ${c.fu.join("; ").toLowerCase()}.`,
     path:`Verify against the box photo or prescription in the Medicines tab. ${c.ph}.`, rule:"Medicine entry · " + c.en, sla:480});
-  m.q = id;
 }
-medQueue(S.meds[1], 30);
+function syncQueue(){
+  for (let i = QUEUE.length - 1; i >= 0; i--) if (QUEUE[i].pid === DEMO) QUEUE.splice(i, 1);
+  if (!D.profile) return;
+  D.meds.forEach(m => { if (!m.ver || !m.rel) medQueue(m, 5); });
+  if (D.target && D.target.status === "pending") QUEUE.push({id:"tg", pid:DEMO, lv:"rout", ago:5, title:`Target weight requested by ${D.profile.name}`,
+    auto:"The patient asked the care team to set the target weight.", path:"Open the patient in Patients and set a target weight. A 5–10% loss is a common first goal.", rule:"Target weight · supervisor to set", sla:480});
+}
 function gateState(){
-  const open = S.meds.filter(m => !m.rel);
+  const open = D.meds.filter(m => !m.rel);
   const hold = open.find(m => CLS[DRUGS[m.k].c].gate === "hold"), caut = open.find(m => CLS[DRUGS[m.k].c].gate === "caution");
   return hold ? ["hold", hold] : caut ? ["caution", caut] : ["ok", null];
 }
-const medsOf = pid => pid === "P-0147" ? S.meds.map(m => `${DRUGS[m.k].g} ${m.dose} ${FREQ[m.f][1]}`).join(" · ") || "None recorded" : P[pid].meds;
+function demoGate(){
+  const p = D.profile; if (!p) return null;
+  const r = calorieGate({sex:p.sex, age:p.age, h:p.h, w:curW(), act:p.act, preg:p.preg, bf:p.bf, ed:p.ed, bar:p.psh.includes("bariatric12"), ins:false, glp:false});
+  const [ms, mm] = gateState();
+  const reasonsAr = [p.preg && "الحمل", p.bf && "الرضاعة", p.ed && "اضطراب الأكل", p.psh.includes("bariatric12") && "عملية سمنة خلال ١٢ شهر"].filter(Boolean);
+  const status = reasonsAr.length || ms === "hold" ? "hold" : (ms === "caution" || r.noDeficit) ? "caution" : "ok";
+  return {status, r, reasonsAr, med: mm, kcal: Math.round((r.lo + r.hi) / 20) * 10};
+}
+const medsOf = pid => pid === DEMO ? D.meds.map(m => `${DRUGS[m.k].g} ${m.dose} ${FREQ[m.f][1]}`).join(" · ") || "None recorded" : P[pid].meds;
+function rec(pid){
+  if (pid !== DEMO) return P[pid];
+  const p = D.profile || {sex:"–", age:"–", h:170, w:70, comorb:[]}, w = curW() || p.w, b = bmiOf(w, p.h);
+  const ws = D.weights.map(x => x.kg); if (!ws.length) ws.push(p.w); if (ws.length < 2) ws.unshift(ws[0]);
+  return {sex:p.sex, age:p.age, bmi:+b.toFixed(1), meds:medsOf(DEMO), cond:(p.comorb||[]).map(k => COMORB.find(c => c[0]===k)[2]).join(", ") || "None reported",
+    vals:[["Weight", w + " kg", "latest", 0], ["BMI", b.toFixed(1), "calculated", 0]], w: ws.slice(-12)};
+}
 const normAr = x => String(x).toLowerCase().replace(/[أإآ]/g,"ا").replace(/ة/g,"ه").replace(/ى/g,"ي").replace(/\s+/g," ").trim();
 function sugg(q){
   q = normAr(q);
-  if (!q) return `<p class="sub" style="margin:2px 0 0">مثال: غلوكوفاج، أوزمبيك، Lipitor</p>`;
+  if (!q) return `<p class="sub" style="margin:2px 0 0">مثال: غلوكوفاج، ساكسندا، Lipitor</p>`;
   const hits = Object.entries(DRUGS).filter(([k,d]) => [d.b,d.ba,d.g,d.ga].some(v => normAr(v).includes(q))).slice(0,6);
-  if (!hits.length) return `<p class="sub" style="margin:2px 0 0">ما لقينا هذا الاسم. اكتبيه برسالة للصيدلاني وهو يضيفه.</p>`;
-  return hits.map(([k,d]) => `<button type="button" data-pick="${k}"><span>${d.ba} · ${d.b}</span><span class="sub">${CLS[d.c].ar}</span></button>`).join("");
+  if (!hits.length) return `<p class="sub" style="margin:2px 0 0">ما لقينا هذا الاسم. اكتبه برسالة للصيدلاني وهو يضيفه.</p>`;
+  return hits.map(([k,d]) => `<button type="button" data-pick="${k}"><span>${d.ba} · ${d.b}</span><span class="sub">${d.ob ? "دواء سمنة" : CLS[d.c].ar}</span></button>`).join("");
 }
 if (!CLOCKS[S.clock]) S.clock = "sun";
 const now = () => CLOCKS[S.clock];
@@ -687,75 +818,192 @@ const star = `<svg class="star" width="34" height="34" viewBox="0 0 40 40" aria-
 const tickSVG = `<svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M2 6.5l2.5 2.5L10 3.5" fill="none" stroke="var(--panel)" stroke-width="2" stroke-linecap="round"/></svg>`;
 
 /* ---------- views ---------- */
-function phoneHTML(){
-  const t = now(), after = !inWindow(t), nextDay = DAYS_AR[new Date(nextOpen(t)).getUTCDay()];
-  const tabs = [["today","اليوم"],["food","الطعام",1],["meds","أدويتي"],["learn","التعلّم",1],["msg","الرسائل",1]];
-  return `<div class="phone"><div class="ph" lang="ar">
-   <div class="ph-status num"><span>${AR(hhmm(t))}</span><span>بغداد</span></div>
-   <div class="ph-scroll">${S.phTab === "meds" ? phMeds() : phToday(after, nextDay)}</div>
-   <div class="ph-nav">${tabs.map(([k,l,dis]) => `<button type="button" data-ph-tab="${k}" class="${S.phTab===k?"on":""}" ${dis?"disabled":""}>${l}</button>`).join("")}</div>
-  </div></div>`;
+const IC = {
+  home:'<path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',
+  food:'<path d="M3 12h18a9 9 0 0 1-18 0z"/><path d="M8 8c0-2 2-2 2-4M14 8c0-2 2-2 2-4"/>',
+  activity:'<circle cx="14" cy="4.5" r="2"/><path d="M10 21l2-6-3-3 2-4 4 3h3M7 13l2-1"/>',
+  meds:'<rect x="2.5" y="8.5" width="19" height="7" rx="3.5" transform="rotate(-35 12 12)"/><path d="M9.6 8.4l4.8 7.2"/>',
+  profile:'<circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/>',
+  bell:'<path d="M6 16v-5a6 6 0 0 1 12 0v5l2 2H4z"/><path d="M10 20a2 2 0 0 0 4 0"/>'
+};
+const ico = k => `<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC[k]}</svg>`;
+const shieldSVG = `<svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M9 1l7 3v5c0 4-3 7-7 8-4-1-7-4-7-8V4z" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M5.5 9l2.3 2.3L12.5 6.5" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>`;
+
+function vPatient(){
+  if (D.step < 5 && !S.obStep) S.obStep = D.step;
+  const onboarding = !!S.obStep;
+  const page = onboarding ? "onboard" : S.pPage;
+  const titles = {onboard:"التسجيل", home:"الرئيسية", food:"الطعام", activity:"النشاط", meds:"الأدوية", notes:"الإشعارات", profile:"حسابي"};
+  const n = unread().length;
+  const body = page==="onboard" ? pOnboard() : page==="food" ? pFood() : page==="activity" ? pActivity() : page==="meds" ? pMeds() : page==="notes" ? pNotes() : page==="profile" ? pProfile() : pHome();
+  const nav = [["home","الرئيسية"],["food","الطعام"],["activity","النشاط"],["meds","الأدوية"],["profile","حسابي"]];
+  return `<div class="papp" dir="rtl" lang="ar">
+    <header class="p-top"><span class="p-brand">ميزان</span><span class="p-title">${titles[page]} · حساب تجريبي</span>
+      ${onboarding ? "" : `<button type="button" class="p-icon" data-pgo="notes" aria-label="الإشعارات">${ico("bell")}${n ? `<span class="badge">${AR(n)}</span>` : ""}</button>`}
+      <button type="button" class="p-icon" data-switch>تبديل الدور</button></header>
+    <div class="p-body"><div class="toast" id="toast" aria-live="polite"></div>${body}</div>
+    ${onboarding ? "" : `<nav class="p-nav" aria-label="أقسام التطبيق">${nav.map(([k,l]) => `<button type="button" data-pgo="${k}" class="${page===k?"on":""}">${ico(k)}<span>${l}</span></button>`).join("")}</nav>`}
+  </div>`;
 }
-function phToday(after, nextDay){
-  const t = now(), eaten = 1120, target = 1650, pb = bmiOf(97.2,165), g5 = 101.4*0.95;
-  const [gs, gm] = gateState(), gd = gm ? DRUGS[gm.k] : null;
-  const tasks = [["t1","تسجيل الفطور",5],["t2","مشي ١٠ دقائق بعد العشاء",10],["t3","درس: قياس الحصة بكف اليد",10],
-    ...S.meds.map(m => ["dose-"+m.id, `جرعة ${DRUGS[m.k].ba} ${AR(m.dose)} · ${TIMES[m.t][0]}`, 5])];
-  const shield = `<svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M9 1l7 3v5c0 4-3 7-7 8-4-1-7-4-7-8V4z" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M5.5 9l2.3 2.3L12.5 6.5" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>`;
-  const banner = gs === "ok"
-    ? `<div class="gate-ok">${shield}<span>هدفك اليومي ${AR("1,650")} سعرة · اجتزتِ فحص السلامة</span></div>`
-    : `<div class="gate-ok ${gs==="hold"?"gate-hold":"gate-caution"}">${shield}<span>${gs==="hold" ? `هدف السعرات موقوف مؤقتاً لحين مراجعة الصيدلاني لدواء ${gd.ba}. خطة النشاط والتثقيف مستمرة.` : `هدفك اليومي بانتظار مراجعة الصيدلاني بسبب دواء ${gd.ba}.`}</span></div>`;
-  return `
-    <div class="ph-hi"><h3>${mins(t)<12*60?"صباح الخير":"مساء الخير"}، زهراء</h3><p>المشاركة P-0147 · ${DAYS_AR[new Date(t).getUTCDay()]} · بيانات تجريبية</p></div>
-    ${banner}
-    <div class="ph-card ph-bmi"><h4>مؤشر كتلة الجسم <span>${AR("97.2")} كغم · ${AR(165)} سم</span></h4>
-      <div style="display:flex;align-items:baseline;gap:10px"><span class="val num">${AR(pb.toFixed(1))}</span><span style="font-size:12.5px;font-weight:600">${bmiCat(pb)[3]}</span></div>
-      <div dir="ltr">${bmiScale(pb, true)}</div>
-      <div style="font-size:12px">هدفك الأول: خسارة ${AR(5)}٪ من وزن البداية (${AR(g5.toFixed(1))} كغم). باقي ${AR((97.2-g5).toFixed(1))} كغم.</div>
-      <div class="goal"><i style="width:${Math.min(100,(101.4-97.2)/(101.4-g5)*100).toFixed(0)}%"></i></div></div>
-    <div class="ph-card"><h4>السعرات <span>${gs==="ok" ? `${AR(fmt(eaten))} من ${AR(fmt(target))}` : `${AR(fmt(eaten))} سعرة · الهدف بانتظار المراجعة`}</span></h4>
-      <div class="kbar" role="img" aria-label="1120 kcal eaten"><i style="width:${eaten/target*100*0.5}%;background:var(--lapis)"></i><i style="width:${eaten/target*100*0.28}%;background:var(--glaze)"></i><i style="width:${eaten/target*100*0.22}%;background:var(--ochre)"></i></div>
-      <div style="margin-top:8px">
-       <div class="meal"><span>الفطور: صمون، بيض مسلوق، خيار</span><span>${AR(390)}</span></div>
-       <div class="meal"><span>الغداء: تمن ومرقة باميا (نص ماعون)</span><span>${AR(580)}</span></div>
-       <div class="meal"><span>العصرية: تمرتين ويه استكان شاي بلا شكر</span><span>${AR(150)}</span></div>
-      </div></div>
-    <div class="ph-card"><h4>الماء <span>${AR(S.water)} من ${AR(8)} أكواب</span></h4>
-      <div class="cups">${Array.from({length:8},(_,i)=>`<button class="cup" data-cup="${i}" aria-label="كوب ${i+1}">${cupSVG(i<S.water)}</button>`).join("")}</div></div>
-    <div class="ph-card"><h4>مهام اليوم <span>الخطوات ${AR("5,840")} / ${AR("7,000")}</span></h4>
-      ${tasks.map(([k,l,p])=>`<button class="task" data-task="${k}" aria-pressed="${!!S.tasks[k]}"><span class="tick">${S.tasks[k]?tickSVG:""}</span><span class="tl">${l}</span><span class="pt">+${AR(p)}</span></button>`).join("")}</div>
-    <div class="ph-card pts">${star}<div><b class="num">${AR(S.pts)}</b> نقطة · ${AR(6)} أيام متتالية
-      <div class="note" style="font-size:11px">النقاط للسلوك الصحي، مو لسرعة نزول الوزن.</div>
-      <div class="toast" id="toast" aria-live="polite"></div></div></div>
-    <button class="ph-msg" data-goto="queue">راسلي الصيدلاني السريري
-      <small>${after ? `خارج ساعات الدعم. ستُراجع رسالتكِ ${nextDay} من الساعة ${AR("9:00")}.` : `الرد خلال يوم عمل واحد · الأحد–الخميس ${AR("9:00–17:00")}`}</small></button>
-    <div class="ph-warn">التطبيق ليس خدمة طوارئ. إذا عندك ألم صدر، ضيق نفس شديد، أو ضعف مفاجئ، اطلبي الإسعاف فوراً ولا تنتظري الرد.</div>`;
+function noteBanner(page){
+  return unread(page).map(n => `<div class="p-note"><div><b>رسالة من فريق الرعاية</b> <small>${hm(n.at)}</small></div><div>${esc(n.text)}</div><div><button type="button" class="ph-btn sm" data-read="${n.id}">تم</button></div></div>`).join("");
 }
-function phMeds(){
+function pOnboard(){
+  const st = S.obStep || 1, p = D.profile || {};
+  const head = (t, en) => `<div class="steps">${[1,2,3,4].map(i => `<i class="${i<=st?"on":""}"></i>`).join("")}</div>
+    <h1 class="p-h1">${t}<small>الخطوة ${AR(st)} من ${AR(4)} · ${en}</small></h1>`;
+  const nav = last => `<div class="p-err" id="ob-err" role="alert"></div><div class="ph-row">${st > 1 ? `<button type="button" class="ph-btn ghost" data-ob-back>رجوع</button>` : `<span></span>`}<button type="button" class="ph-btn" data-ob-next>${last ? "إنهاء" : "التالي"}</button></div>`;
+  if (st === 1){
+    const sex = p.sex || "";
+    return head("أهلاً بك في ميزان", "About you") + `<div class="p-card">
+      <label class="p-lbl">الاسم <small>Name</small><input class="ph-in" id="ob-name" value="${esc(p.name||"")}" autocomplete="off"></label>
+      <div class="p-lbl">الجنس <small>Sex</small><div class="seg" data-seg="sex">${[["F","أنثى"],["M","ذكر"]].map(([v,l]) => `<button type="button" data-v="${v}" aria-pressed="${sex===v}">${l}</button>`).join("")}</div></div>
+      <div class="ph-row"><label class="p-lbl">العمر (سنة)<input class="ph-in" id="ob-age" type="number" inputmode="numeric" min="18" max="100" value="${p.age||""}"></label>
+        <label class="p-lbl">الطول (سم)<input class="ph-in" id="ob-h" type="number" inputmode="decimal" min="120" max="220" value="${p.h||""}"></label></div>
+      <div class="ph-row"><label class="p-lbl">الوزن (كغم)<input class="ph-in" id="ob-w" type="number" inputmode="decimal" step="0.1" min="30" max="300" value="${p.w||""}"></label>
+        <label class="p-lbl">مستوى النشاط<select class="ph-sel" id="ob-act">${ACTLV.map(([v,l]) => `<option value="${v}" ${(p.act||1.375)===v?"selected":""}>${l}</option>`).join("")}</select></label></div>
+      <button type="button" class="ph-btn ghost sm" data-ob-example style="justify-self:start">تعبئة مثال للعرض</button>
+      ${nav()}</div><p class="sub" style="margin:0">حساب تجريبي. البيانات تُحفظ على هذا الجهاز فقط.</p>`;
+  }
+  if (st === 2){
+    const fem = p.sex === "F";
+    return head("تاريخك الصحي", "Health history") + `
+     <div class="p-card"><h3>الأمراض المزمنة <span>Comorbidities</span></h3><div class="checks">${COMORB.filter(c => fem || c[0] !== "pcos").map(([k,a]) => `<label><input type="checkbox" name="cm" value="${k}" ${(p.comorb||[]).includes(k)?"checked":""}>${a}</label>`).join("")}</div></div>
+     <div class="p-card"><h3>التاريخ المرضي السابق <span>Past medical history</span></h3><textarea id="ob-pmh" aria-label="التاريخ المرضي السابق" placeholder="مثال: فقر دم، حساسية من البنسلين، التهاب مفاصل">${esc(p.pmh||"")}</textarea></div>
+     <div class="p-card"><h3>العمليات السابقة <span>Past surgical history</span></h3><div class="checks">${PSH.filter(c => fem || c[0] !== "cs").map(([k,a]) => `<label><input type="checkbox" name="ps" value="${k}" ${(p.psh||[]).includes(k)?"checked":""}>${a}</label>`).join("")}</div>
+       <input class="ph-in" id="ob-psh" aria-label="عمليات أخرى" placeholder="عمليات أخرى (اختياري)" value="${esc(p.pshOther||"")}"></div>
+     <div class="p-card"><h3>أسئلة السلامة <span>Safety screen</span></h3><div class="checks" style="grid-template-columns:1fr">
+       ${fem ? `<label><input type="checkbox" id="ob-preg" ${p.preg?"checked":""}>حامل حالياً</label><label><input type="checkbox" id="ob-bf" ${p.bf?"checked":""}>أرضع حالياً</label>` : ""}
+       <label><input type="checkbox" id="ob-ed" ${p.ed?"checked":""}>عندي أو كان عندي اضطراب أكل (مثل الشره أو فقدان الشهية)</label></div></div>
+     <div class="p-card">${nav()}</div>`;
+  }
+  if (st === 3){
+    return head("أدويتك", "Medicines") + `<p class="sub" style="margin:0">أضف كل الأدوية اللي تاخذها الآن: أدوية السمنة وغيرها. إذا ما تاخذ أدوية اضغط التالي.</p>` + medsBlock() + `<div class="p-card">${nav()}</div>`;
+  }
+  const w = curW(), h = p.h, lo = 18.5*Math.pow(h/100,2), t5 = w*0.95, t10 = w*0.9, mode = D.target ? D.target.mode : "self";
+  return head("وزنك المستهدف", "Target weight") + `<div class="p-card">
+     <div class="trio"><div><b>${AR(w)}</b><span>وزنك الحالي</span></div><div><b>${AR(bmiOf(w,h).toFixed(1))}</b><span>مؤشر كتلة الجسم</span></div><div><b>${AR(lo.toFixed(0))}</b><span>أقل وزن صحي لطولك</span></div></div>
+     <div class="seg" data-seg="tmode">${[["self","أحدده بنفسي"],["sup","يحدده المشرف"]].map(([v,l]) => `<button type="button" data-v="${v}" aria-pressed="${mode===v}">${l}</button>`).join("")}</div>
+     <div id="tm-self" ${mode==="self"?"":"hidden"}><label class="p-lbl">الوزن المستهدف (كغم)<input class="ph-in" id="ob-target" type="number" step="0.1" value="${D.target && D.target.kg ? D.target.kg : t5.toFixed(1)}"></label>
+       <p class="sub" style="margin:6px 0 0">اقتراح للبداية: خسارة ${AR(5)}–${AR(10)}٪ من وزنك، يعني ${AR(t10.toFixed(1))}–${AR(t5.toFixed(1))} كغم. المشرف يراجع الهدف.</p></div>
+     <div id="tm-sup" ${mode==="sup"?"":"hidden"}><p class="sub" style="margin:0">فريق الرعاية يحدد وزنك المستهدف ويوصلك إشعار بالصفحة الرئيسية.</p></div>
+     ${nav(true)}</div>`;
+}
+function medsBlock(){
   let form;
   if (S.draft){
     const d = DRUGS[S.draft], c = CLS[d.c];
     form = `<div style="display:grid;gap:8px">
       <div style="font-weight:600">${d.ba} · ${d.b} <span class="sub">(${d.ga})</span></div>
-      <div><span class="pc ${c.gate?"hold":""}">${c.ar}</span> <span class="sub">الصنف يتحدد تلقائياً</span></div>
+      <div class="chips-row"><span class="pc ${c.gate?"hold":""}">${c.ar}</span>${d.ob ? `<span class="pc">دواء سمنة</span>` : ""}<span class="sub">الصنف يتحدد تلقائياً</span></div>
       <label class="sub" for="ph-dose">الجرعة</label><select class="ph-sel" id="ph-dose">${d.d.map(x=>`<option value="${x}">${AR(x)}</option>`).join("")}</select>
       <div class="ph-row"><div><label class="sub" for="ph-freq">كم مرة</label><select class="ph-sel" id="ph-freq">${FREQ.map((f,i)=>`<option value="${i}" ${i===d.f?"selected":""}>${f[0]}</option>`).join("")}</select></div>
         <div><label class="sub" for="ph-time">الوقت</label><select class="ph-sel" id="ph-time">${TIMES.map((x,i)=>`<option value="${i}" ${i===(d.c==="metformin"?1:0)?"selected":""}>${x[0]}</option>`).join("")}</select></div></div>
       <label class="sub" for="ph-photo">صورة العلبة أو الوصفة (اختياري)</label><input id="ph-photo" type="file" accept="image/*" style="font-size:11px;max-width:100%">
-      ${c.gate==="hold" ? `<div class="sub" style="color:var(--gate)">لسلامتكِ، يتوقف هدف السعرات مؤقتاً بعد الإضافة لحين مراجعة الصيدلاني.</div>` : ""}
+      ${c.gate==="hold" ? `<div class="sub" style="color:var(--gate)">لسلامتك، يتوقف هدف السعرات مؤقتاً بعد الإضافة لحين مراجعة الصيدلاني.</div>` : ""}
       <div class="ph-row"><button type="button" class="ph-btn" data-add-med>إضافة</button><button type="button" class="ph-btn ghost" data-cancel-med>إلغاء</button></div></div>`;
   } else {
-    form = `<input class="ph-in" id="ph-q" placeholder="ابحثي باسم الدواء، عربي أو إنكليزي" autocomplete="off" aria-label="ابحثي باسم الدواء"><div class="sugg" id="ph-sugg">${sugg("")}</div>`;
+    form = `<input class="ph-in" id="ph-q" placeholder="ابحث باسم الدواء، عربي أو إنكليزي" autocomplete="off" aria-label="ابحث باسم الدواء"><div class="sugg" id="ph-sugg">${sugg("")}</div>`;
   }
-  return `<div class="ph-hi"><h3>أدويتي</h3><p>سجّلي كل دواء تاخذينه. الصيدلاني يراجعه ويأكده.</p></div>
-    ${S.meds.map(m => { const d = DRUGS[m.k], c = CLS[d.c]; return `<div class="med">
+  return `${D.meds.map(m => { const d = DRUGS[m.k], c = CLS[d.c]; return `<div class="med">
       <div class="nm"><span>${d.ba} <span class="sub">${d.b}</span></span><button type="button" class="ph-btn ghost sm" data-del-med="${m.id}">حذف</button></div>
       <div class="sub">${d.ga} · ${AR(m.dose)} · ${FREQ[m.f][0]} · ${TIMES[m.t][0]}</div>
-      <div style="display:flex;gap:6px;flex-wrap:wrap"><span class="pc ${c.gate?"hold":""}">${c.ar}</span><span class="pc ${m.ver?"ok":"wait"}">${m.ver?"مؤكد من الصيدلاني":"بانتظار تأكيد الصيدلاني"}</span></div>
+      <div class="chips-row"><span class="pc ${c.gate?"hold":""}">${c.ar}</span>${d.ob ? `<span class="pc">دواء سمنة</span>` : ""}<span class="pc ${m.ver?"ok":"wait"}">${m.ver?"مؤكد من الصيدلاني":"بانتظار تأكيد الصيدلاني"}</span></div>
       <ul>${c.fuAr.map(x=>`<li>${x}</li>`).join("")}</ul></div>`; }).join("")}
-    <div class="ph-card"><h4>إضافة دواء</h4>${form}</div>
-    <div class="toast" id="toast" aria-live="polite"></div>
-    <div class="ph-warn">لا تغيّري جرعة أي دواء أو توقفيه بدون استشارة طبيبك.</div>`;
+    <div class="p-card"><h3>إضافة دواء <span>Add medicine</span></h3>${form}</div>`;
+}
+function gateBanner(g){
+  if (g.status === "ok") return `<div class="gate-ok">${shieldSVG}<span>هدفك اليومي ${AR(fmt(g.kcal))} سعرة · اجتزت فحص السلامة</span></div>`;
+  let t;
+  if (g.reasonsAr.length) t = `ما نعرض هدف سعرات بسبب: ${g.reasonsAr.join("، ")}. فريق الرعاية يتابع معك.`;
+  else if (g.med) t = g.status === "hold" ? `هدف السعرات موقوف مؤقتاً لحين مراجعة الصيدلاني لدواء ${DRUGS[g.med.k].ba}. خطة النشاط مستمرة.` : `هدفك اليومي بانتظار مراجعة الصيدلاني بسبب دواء ${DRUGS[g.med.k].ba}.`;
+  else t = "هدفك يحتاج مراجعة الصيدلاني قبل عرضه.";
+  return `<div class="gate-ok ${g.status==="hold"?"gate-hold":"gate-caution"}">${shieldSVG}<span>${t}</span></div>`;
+}
+function pHome(){
+  const p = D.profile, g = demoGate(), w = curW(), b = bmiOf(w, p.h), eaten = sum(todayFood(), foodK), burned = Math.round(sum(todayActs(), x => x.kcal));
+  const tgt = g.status === "ok" ? g.kcal : null, T = D.target, wm = weekMin();
+  let tl = "";
+  if (T && T.kg){ const pct = Math.max(0, Math.min(100, (p.w - w) / (p.w - T.kg) * 100));
+    tl = `<div class="sub">هدفك ${AR(T.kg)} كغم ${T.setBy==="supervisor"?"(حدده المشرف)":""} · باقي ${AR(Math.max(0, w - T.kg).toFixed(1))} كغم</div><div class="goal"><i style="width:${pct.toFixed(0)}%"></i></div>`; }
+  else if (T && T.status === "pending") tl = `<div class="sub">الوزن المستهدف: بانتظار تحديد المشرف</div>`;
+  return `${noteBanner("home")}
+   <h1 class="p-h1">مرحباً، ${esc(p.name)}<small>${new Date().toLocaleDateString("ar-IQ",{weekday:"long", day:"numeric", month:"long"})}</small></h1>
+   ${gateBanner(g)}
+   <div class="p-card"><h3>اليوم <span>Today</span></h3>
+     <div class="trio"><div><b>${AR(fmt(eaten))}</b><span>سعرات أكلتها</span></div><div><b>${AR(fmt(burned))}</b><span>حرقتها بالنشاط</span></div><div><b>${tgt ? AR(fmt(Math.max(0, tgt - eaten))) : "—"}</b><span>المتبقي من هدفك</span></div></div>
+     ${tgt ? `<div class="goal"><i style="width:${Math.min(100, eaten/tgt*100).toFixed(0)}%"></i></div>` : ""}
+     <div class="ph-row"><button type="button" class="ph-btn" data-pgo="food">+ أضف وجبة</button><button type="button" class="ph-btn ghost" data-pgo="activity">+ أضف نشاط</button></div></div>
+   <div class="p-card"><h3>الوزن ومؤشر كتلة الجسم <span>${AR(w)} كغم</span></h3>
+     <div style="display:flex;align-items:baseline;gap:10px"><span class="big-num">${AR(b.toFixed(1))}</span><b style="font-size:13px">${bmiCat(b)[3]}</b></div>
+     <div dir="ltr">${bmiScale(b, true)}</div>${tl}
+     <div class="ph-row"><input class="ph-in" id="p-wt" type="number" step="0.1" placeholder="وزن اليوم (كغم)" aria-label="وزن اليوم"><button type="button" class="ph-btn ghost" data-log-wt>سجّل الوزن</button></div>
+     <div class="p-err" id="wt-err"></div></div>
+   <div class="p-card"><h3>النشاط هذا الأسبوع <span>${AR(wm)} / ${AR(150)} دقيقة</span></h3><div class="goal"><i style="width:${Math.min(100, wm/150*100).toFixed(0)}%"></i></div><p class="sub" style="margin:0">التوصية: ${AR(150)} دقيقة نشاط متوسط بالأسبوع.</p></div>
+   <div class="ph-warn">التطبيق ليس خدمة طوارئ. للأعراض الخطيرة اطلب الإسعاف فوراً ولا تنتظر الرد.</div>`;
+}
+function foodList(){
+  const q = normAr(S.foodQ);
+  const xs = Object.entries(FOODS).filter(([k,f]) => !q || normAr(f.ar).includes(q) || f.en.toLowerCase().includes(q));
+  return xs.map(([k,f]) => `<button type="button" data-food="${k}" aria-pressed="${S.foodPick===k}"><span>${f.ar} <span class="sub">${f.por}</span></span><span class="sub">${AR(f.kcal)} سعرة</span></button>`).join("") || `<p class="sub" style="margin:0">ما لقينا هذا الطعام.</p>`;
+}
+function pFood(){
+  const g = demoGate(), tgt = g.status === "ok" ? g.kcal : null, items = todayFood(), eaten = sum(items, foodK), pk = S.foodPick ? FOODS[S.foodPick] : null;
+  return `${noteBanner("food")}
+   <h1 class="p-h1">الطعام<small>Food · حاسبة سعرات بقيم مثال</small></h1>
+   <div class="p-card"><h3>اليوم <span>${tgt ? `${AR(fmt(eaten))} من ${AR(fmt(tgt))} سعرة` : `${AR(fmt(eaten))} سعرة · الهدف بانتظار المراجعة`}</span></h3>${tgt ? `<div class="goal"><i style="width:${Math.min(100, eaten/tgt*100).toFixed(0)}%"></i></div>` : ""}</div>
+   <div class="p-card"><h3>أضف طعام <span>Add food</span></h3>
+     <div class="chips-row">${MEALS.map(([k,a]) => `<button type="button" data-meal="${k}" aria-pressed="${S.meal===k}">${a}</button>`).join("")}</div>
+     <input class="ph-in" id="food-q" placeholder="ابحث: تمن، دولمة، صمون…" value="${esc(S.foodQ)}" autocomplete="off" aria-label="ابحث عن طعام">
+     <div class="pick" id="food-list">${foodList()}</div>
+     ${pk ? `<div class="p-card" style="background:var(--sunk)"><div><b>${pk.ar}</b> <span class="sub">${pk.por} · ${AR(pk.kcal)} سعرة للحصة</span></div>
+        <div class="stepper"><button type="button" data-qty="-1" aria-label="أقل">−</button><b style="min-width:64px;text-align:center">${AR(S.qty)} حصة</b><button type="button" data-qty="1" aria-label="أكثر">+</button>
+          <span style="margin-inline-start:auto;font-weight:700">${AR(Math.round(pk.kcal * S.qty))} سعرة</span></div>
+        <button type="button" class="ph-btn" data-add-food>أضف إلى ${MEALS.find(m => m[0]===S.meal)[1]}</button></div>` : ""}
+   </div>
+   <div class="p-card"><h3>سجل اليوم <span>Today's log</span></h3>
+     ${items.length ? MEALS.map(([k,a]) => { const xs = items.filter(x => x.meal === k); return xs.length ? `<div><b style="font-size:12.5px">${a} · ${AR(sum(xs, foodK))} سعرة</b>${xs.map(x => `<div class="list-row"><span>${FOODS[x.f].ar} × ${AR(x.qty)}</span><span>${AR(foodK(x))} <button type="button" class="ph-btn ghost sm" data-del-food="${x.id}">حذف</button></span></div>`).join("")}</div>` : ""; }).join("") : `<p class="sub" style="margin:0">ما سجلت أكل اليوم بعد.</p>`}
+   </div>
+   <p class="sub" style="margin:0">القيم تقديرية للعرض فقط وتحتاج مراجعة أخصائي تغذية.</p>`;
+}
+function pActivity(){
+  const w = curW(), items = todayActs(), a = S.actPick ? ACTS[S.actPick] : null, wm = weekMin();
+  const k = a ? Math.round(kcalMin(a.met, w) * S.min) : 0;
+  return `${noteBanner("activity")}
+   <h1 class="p-h1">النشاط<small>Activity · السعرات تقديرية حسب وزنك (${AR(w)} كغم)</small></h1>
+   <div class="p-card"><h3>هذا الأسبوع <span>${AR(wm)} / ${AR(150)} دقيقة</span></h3><div class="goal"><i style="width:${Math.min(100, wm/150*100).toFixed(0)}%"></i></div></div>
+   <div class="p-card"><h3>أضف نشاط <span>Add activity</span></h3>
+     <div class="pick">${Object.entries(ACTS).map(([key,x]) => `<button type="button" data-apick="${key}" aria-pressed="${S.actPick===key}"><span>${x.ar}</span><span class="sub">≈ ${AR(Math.round(kcalMin(x.met, w) * 10))} سعرة / ${AR(10)} دقائق</span></button>`).join("")}</div>
+     ${a ? `<div class="p-card" style="background:var(--sunk)"><b>${a.ar}</b>
+        <div class="chips-row">${[10,20,30,45,60].map(m => `<button type="button" data-min="${m}" aria-pressed="${S.min===m}">${AR(m)} د</button>`).join("")}</div>
+        <label class="p-lbl">أو اكتب الدقائق<input class="ph-in" id="act-min" type="number" min="1" max="300" value="${S.min}"></label>
+        <div style="font-weight:700" id="act-k">≈ ${AR(k)} سعرة</div>
+        <button type="button" class="ph-btn" data-add-activity>أضف النشاط</button></div>` : ""}
+   </div>
+   <div class="p-card"><h3>سجل اليوم <span>${AR(sum(items, x => x.min))} دقيقة · ${AR(Math.round(sum(items, x => x.kcal)))} سعرة</span></h3>
+     ${items.length ? items.map(x => `<div class="list-row"><span>${ACTS[x.a].ar} · ${AR(x.min)} دقيقة <span class="sub">${hm(x.at)}</span></span><span>${AR(Math.round(x.kcal))} <button type="button" class="ph-btn ghost sm" data-del-act="${x.id}">حذف</button></span></div>`).join("") : `<p class="sub" style="margin:0">ما سجلت نشاط اليوم بعد.</p>`}</div>
+   <p class="sub" style="margin:0">الحساب لكل دقيقة: MET × ${AR("3.5")} × الوزن ÷ ${AR(200)}. قيم تقديرية.</p>`;
+}
+function pMeds(){
+  return `${noteBanner("meds")}<h1 class="p-h1">أدويتي<small>Medicines · الصيدلاني يراجعها ويأكدها</small></h1>${medsBlock()}<div class="ph-warn">لا تغيّر جرعة أي دواء أو توقفه بدون استشارة طبيبك.</div>`;
+}
+function pNotes(){
+  return `<h1 class="p-h1">الإشعارات<small>Messages from your care team</small></h1>
+   ${D.notes.length ? D.notes.map(n => `<div class="p-card" style="${n.read ? "" : "border-color:var(--lapis)"}"><div class="sub">${hm(n.at)} · ${new Date(n.at).toLocaleDateString("ar-IQ")} · صفحة ${NPAGES.find(x => x[0]===n.page)[1]}</div><div>${esc(n.text)}</div>${n.read ? `<span class="pc ok" style="justify-self:start">مقروءة</span>` : `<button type="button" class="ph-btn sm" style="justify-self:start" data-read="${n.id}">تم القراءة</button>`}</div>`).join("") : `<div class="p-card"><p class="sub" style="margin:0">ما وصلتك رسائل بعد. رسائل فريق الرعاية تظهر هنا وبالصفحة المعنية.</p></div>`}`;
+}
+function pProfile(){
+  const p = D.profile, T = D.target;
+  const cm = p.comorb.map(k => COMORB.find(c => c[0]===k)[1]);
+  const ps = p.psh.map(k => PSH.find(c => c[0]===k)[1]).concat(p.pshOther ? [p.pshOther] : []);
+  return `<h1 class="p-h1">${esc(p.name)}<small>حسابي · Demo account</small></h1>
+   <div class="p-card"><div class="list-row"><span>الجنس</span><b>${p.sex==="F"?"أنثى":"ذكر"}</b></div><div class="list-row"><span>العمر</span><b>${AR(p.age)}</b></div>
+     <div class="list-row"><span>الطول</span><b>${AR(p.h)} سم</b></div><div class="list-row"><span>وزن البداية</span><b>${AR(p.w)} كغم</b></div>
+     <div class="list-row"><span>الوزن المستهدف</span><b>${T ? (T.status==="pending" ? "بانتظار المشرف" : `${AR(T.kg)} كغم · ${T.setBy==="supervisor" ? "حدده المشرف" : "حددته أنت"}`) : "—"}</b></div></div>
+   <div class="p-card"><h3>الأمراض المزمنة</h3><div class="chips-row">${cm.length ? cm.map(x => `<span class="pc">${x}</span>`).join("") : `<span class="sub">لا يوجد</span>`}</div>
+     <h3>التاريخ المرضي</h3><div class="sub">${esc(p.pmh || "لا يوجد")}</div>
+     <h3>العمليات السابقة</h3><div class="chips-row">${ps.length ? ps.map(x => `<span class="pc">${esc(x)}</span>`).join("") : `<span class="sub">لا يوجد</span>`}</div></div>
+   <div class="ph-row"><button type="button" class="ph-btn ghost" data-edit-profile>تعديل البيانات</button>
+     ${S.confirmReset ? `<button type="button" class="ph-btn" style="background:var(--emer)" data-reset-yes>تأكيد الحذف</button>` : `<button type="button" class="ph-btn ghost" data-reset>حذف الحساب التجريبي</button>`}</div>`;
 }
 
 function weekStrip(){
@@ -787,45 +1035,53 @@ function kpis(){
 }
 
 function qRow(q, compact){
-  const p = P[q.pid], s = slaOf(q), [lab,chip,st] = LV[q.lv], done = S.done[q.id];
+  const p = rec(q.pid), s = slaOf(q), [lab,chip,st] = LV[q.lv], done = S.done[q.id];
   return `<button class="qi" data-q="${q.id}" aria-current="${S.sel===q.id && !compact}">
     <span class="stripe ${st}"></span>
     <span class="t">${esc(q.title)}</span>
     <span class="r"><span class="chip ${chip}">${lab}</span>${done?`<span class="done-tag">${esc(done)}</span>`:`<span class="due ${s.cls}">${s.label}</span>`}</span>
-    <span class="m"><span class="mono">${q.pid}</span><span>${p.sex} · ${p.age} y · BMI ${p.bmi}</span><span>received ${stamp(s.rec)}</span></span>
+    <span class="m"><span class="mono">${q.pid === DEMO && D.profile ? esc(D.profile.name) : q.pid}</span><span>${p.sex} · ${p.age} y · BMI ${p.bmi}</span><span>received ${stamp(s.rec)}</span></span>
   </button>`;
 }
 
+const FCOL = {food:"var(--ochre)",activity:"var(--glaze)",med:"var(--lapis)",weight:"var(--prio)",note:"var(--gate)",target:"var(--rout)",profile:"var(--ink-3)"};
+const feedList = n => D.feed.length ? `<ul class="feed">${D.feed.slice(0, n).map(f => `<li><time>${hm(f.at)}</time><i style="background:${FCOL[f.type] || "var(--ink-3)"}"></i><span>${esc(f.text)} <span class="note">· ${agoEn(f.at)}</span></span></li>`).join("")}</ul>` : `<p class="note" style="margin:0">No entries yet.</p>`;
 function vOverview(){
   const urgent = QUEUE.filter(q=>!S.done[q.id]).sort((a,b)=>["emer","prio","gate","rout"].indexOf(a.lv)-["emer","prio","gate","rout"].indexOf(b.lv)).slice(0,4);
-  return `<div class="view-head"><div><div class="eyebrow">Clinical pharmacist · CP-02 · Baghdad study site</div>
-     <h1>Today at a glance</h1>
-     <p>The participant's phone on the left; what the care team needs to act on, on the right.</p></div></div>
-   <div class="ov">
-    <div class="phone-wrap">${phoneHTML()}<p class="note" style="text-align:center;margin-top:8px">Participant app · Arabic interface · tap cups and tasks</p></div>
-    <div class="ov-main">
-     ${kpis()}
+  const p = D.profile;
+  let live;
+  if (p){
+    const w = curW(), b = bmiOf(w, p.h), tf = todayFood(), ta = todayActs(), g = demoGate();
+    live = `<section class="panel"><div class="panel-h"><h2>${esc(p.name)} <span class="live">LIVE</span></h2><button type="button" class="btn" data-open-demo>Open patient</button></div>
+      <div class="facts" style="border-inline:0;border-radius:0">
+       <div><div class="k">Eaten today</div><div class="v">${fmt(sum(tf, foodK))} kcal</div><div class="s">${g.status==="ok" ? `target ${fmt(g.kcal)}` : "target on hold"}</div></div>
+       <div><div class="k">Burned today</div><div class="v">${fmt(Math.round(sum(ta, x => x.kcal)))} kcal</div><div class="s">${sum(ta, x => x.min)} min</div></div>
+       <div><div class="k">BMI</div><div class="v">${b.toFixed(1)}</div><div class="s">${w} kg</div></div></div>
+      <div class="panel-b">${feedList(6)}</div></section>`;
+  } else {
+    live = `<section class="panel"><div class="panel-h"><h2>Live demo patient</h2></div><div class="panel-b"><p style="margin:0">No patient has registered yet. Choose <b>Switch role → Patient</b> and register; the entries appear here. Tip: open the site in two tabs, one as Patient and one as Supervisor, to watch entries arrive.</p></div></section>`;
+  }
+  return `<div class="view-head"><div><div class="eyebrow">Care team · Baghdad study site</div><h1>Dashboard</h1><p>Safety items, the live demo patient and the study at a glance.</p></div></div>
+   <div class="grid">${kpis()}
+    <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(340px,1fr));align-items:start">
      <section class="panel"><div class="panel-h"><h2>Needs attention first</h2><a href="#queue" class="note">Open full queue →</a></div>${urgent.map(q=>qRow(q,true)).join("")}</section>
-     <section class="panel"><div class="panel-h"><h2>Body mass index · this participant</h2><a href="#bmi" class="note">Open BMI tool →</a></div>
-      <div class="panel-b" style="display:grid;gap:6px">${bmiScale(bmiOf(97.2,165))}
-       <p class="note" style="margin:0">P-0147 · ${bmiCat(bmiOf(97.2,165))[2]} · down from ${bmiOf(101.4,165).toFixed(1)} at baseline. The planned RCT enrols adults with BMI ≥30.</p></div></section>
-    </div>
-   </div>`;
+     ${live}
+    </div></div>`;
 }
 
 function vBMI(){
-  const pw = P["P-0147"].w;
+  const pw = P["P-0147"].w, dp = D.profile, dv = dp ? {h:dp.h, w:curW(), sex:dp.sex, age:dp.age, base:dp.w, waist:""} : {h:165, w:97.2, sex:"F", age:38, base:101.4, waist:104};
   return `<div class="view-head"><div><div class="eyebrow">Obesity assessment · Blueprint §6 · مؤشر كتلة الجسم</div>
     <h1>Body mass index</h1><p>Enter height and weight to see BMI, the WHO category, a healthy range for that height and the first clinical targets. Add waist circumference for a second risk marker.</p></div></div>
    <div class="bmi-grid">
     <section class="panel"><div class="panel-h"><h2>Measurements</h2><span class="ar">القياسات</span></div>
      <form class="panel-b form" id="bmiF" autocomplete="off">
-      <div class="row2"><label class="fld" for="m-h">Height (cm)<input id="m-h" type="number" min="120" max="220" step="0.5" value="165"></label>
-       <label class="fld" for="m-w">Weight (kg)<input id="m-w" type="number" min="30" max="300" step="0.1" value="97.2"></label></div>
-      <div class="row2"><label class="fld" for="m-sex">Sex<select id="m-sex"><option value="F">Female</option><option value="M">Male</option></select></label>
-       <label class="fld" for="m-age">Age (y)<input id="m-age" type="number" min="18" max="100" value="38"></label></div>
-      <div class="row2"><label class="fld" for="m-waist">Waist (cm, optional)<input id="m-waist" type="number" min="40" max="200" step="0.5" value="104"></label>
-       <label class="fld" for="m-base">Starting weight (kg)<input id="m-base" type="number" min="30" max="300" step="0.1" value="101.4"></label></div>
+      <div class="row2"><label class="fld" for="m-h">Height (cm)<input id="m-h" type="number" min="120" max="220" step="0.5" value="${dv.h}"></label>
+       <label class="fld" for="m-w">Weight (kg)<input id="m-w" type="number" min="30" max="300" step="0.1" value="${dv.w}"></label></div>
+      <div class="row2"><label class="fld" for="m-sex">Sex<select id="m-sex"><option value="F">Female</option><option value="M" ${dv.sex==="M"?"selected":""}>Male</option></select></label>
+       <label class="fld" for="m-age">Age (y)<input id="m-age" type="number" min="18" max="100" value="${dv.age}"></label></div>
+      <div class="row2"><label class="fld" for="m-waist">Waist (cm, optional)<input id="m-waist" type="number" min="40" max="200" step="0.5" value="${dv.waist}"></label>
+       <label class="fld" for="m-base">Starting weight (kg)<input id="m-base" type="number" min="30" max="300" step="0.1" value="${dv.base}"></label></div>
       <label class="fld" for="m-src">Measurement source<select id="m-src"><option value="0">Self-reported (home scale)</option><option value="1">Verified by study staff</option></select></label>
      </form></section>
     <div class="grid" style="min-width:0">
@@ -866,42 +1122,111 @@ function runBMI(){
   $("#bmiCats").innerHTML = `<table class="cats"><tbody>${BMI_CATS.map(k => `<tr class="${k===c?"on":""}"><td><i style="background:${k[4]}"></i>${k[2]}</td><td lang="ar" dir="rtl" style="color:var(--ink-3)">${k[3]}</td><td class="num" style="text-align:end">${k[0]===0?"&lt; 18.5":k[1]===999?"≥ 40":k[0]+"–"+(k[1]-0.1).toFixed(1)}</td></tr>`).join("")}</tbody></table>`;
 }
 
-function vSignin(){
+function vStart(){
+  const p = D.profile;
   return `<div class="signin"><div class="card">
-    <div class="eyebrow">Mizan staff portal · demo</div>
-    <h1 style="font-family:var(--f-kufi);font-size:28px;font-weight:600">Sign in</h1>
-    <p style="margin:0;color:var(--ink-2)">Choose a role to see exactly what that person can access.</p>
-    ${Object.entries(ROLES).map(([k,r]) => `<button type="button" class="role" data-role="${k}"><span class="ic">${r.ic}</span><span><b>${r.name} <span lang="ar" style="color:var(--ink-3);font-weight:500">${r.ar}</span></b><span class="d">${r.d}</span></span></button>`).join("")}
-    <p class="note" style="margin:0">Demonstration only. The real portal will use individual accounts, two-step verification and audit logs on the approved study server (Blueprint §10.5).</p>
+    <div class="eyebrow">Mizan · demo</div>
+    <h1 style="font-family:var(--f-kufi);font-size:28px;font-weight:600">Who is using Mizan?<span lang="ar" style="display:block;font-size:19px;color:var(--ink-3);font-weight:500;margin-top:4px">من يستخدم ميزان؟</span></h1>
+    <button type="button" class="role" data-role="patient"><span class="ic">${ico("profile")}</span><span><b>Patient <span lang="ar" style="color:var(--ink-3);font-weight:500">المستخدم</span></b><span class="d">${ROLES.patient.d}</span>${p ? `<span class="d" style="display:block;color:var(--rout);font-weight:600;margin-top:2px">Demo account: ${esc(p.name)}${D.step < 5 ? " · registration not finished" : ""}</span>` : ""}</span></button>
+    <button type="button" class="role" data-role="sup"><span class="ic">${ico("bell")}</span><span><b>Supervisor <span lang="ar" style="color:var(--ink-3);font-weight:500">المشرف</span></b><span class="d">${ROLES.sup.d}</span></span></button>
+    <p class="note" style="margin:0">Demo only. Entries are saved in this browser, not on a server. Open the site in two tabs, one as Patient and one as Supervisor, to watch entries arrive live.</p>
   </div></div>`;
 }
-function vMeds(){
-  const [gs] = gateState();
-  const gateChip = gs==="ok" ? `<span class="chip c-rout">Calorie target active</span>` : gs==="hold" ? `<span class="chip c-gate">Calorie target withheld</span>` : `<span class="chip c-prio">Calorie target on caution hold</span>`;
-  return `<div class="view-head"><div><div class="eyebrow">Medicine follow-up · proposed for Blueprint v1.3</div>
-    <h1>Medicines</h1><p>The participant enters medicines on the phone; you verify them here. Each medicine's class sets its follow-up automatically. The app never changes a dose.</p></div></div>
-   <div class="ov">
-    <div class="phone-wrap">${phoneHTML()}<p class="note" style="text-align:center;margin-top:8px">Try adding Amaryl or Ozempic on the phone</p></div>
-    <div class="ov-main">
-     <section class="panel"><div class="panel-h"><h2><span class="mono">P-0147</span> · medicine list</h2>${gateChip}</div>
-      ${S.meds.map(m => { const d = DRUGS[m.k], c = CLS[d.c]; return `<div class="mrow"><div style="min-width:0"><b>${d.b}</b> <span class="note">${d.g}</span> · ${m.dose}, ${FREQ[m.f][1]}, ${TIMES[m.t][1]}
-        <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:5px"><span class="chip ${c.gate==="hold"?"c-gate":c.gate==="caution"?"c-prio":"c-mute"}">${c.en}</span><span class="src ${m.ver?"v":""}">${m.ver?"verified":"self-reported"}</span>${m.photo?`<span class="src">box photo</span>`:""}</div>
+function medRows(){
+  return D.meds.map(m => { const d = DRUGS[m.k], c = CLS[d.c]; return `<div class="mrow"><div style="min-width:0"><b>${d.b}</b> <span class="note">${d.g}</span> · ${m.dose}, ${FREQ[m.f][1]}, ${TIMES[m.t][1]}
+        <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:5px"><span class="chip ${c.gate==="hold"?"c-gate":c.gate==="caution"?"c-prio":"c-mute"}">${c.en}</span><span class="src ${m.ver?"v":""}">${m.ver?"verified":"self-reported"}</span>${d.ob ? `<span class="src">anti-obesity</span>` : ""}${m.photo ? `<span class="src">box photo</span>` : ""}</div>
         <ul>${c.fu.map(x=>`<li>${x}</li>`).join("")}<li><b>Pharmacist:</b> ${c.ph}</li></ul></div>
         <div class="acts">${m.ver ? `<span class="done-tag">Verified</span>` : `<button type="button" class="btn pri" data-verify="${m.id}">Verify</button>`}
-          ${!m.rel ? `<button type="button" class="btn" data-release="${m.id}" ${m.ver?"":"disabled"}>Review done · release target</button>` : ""}</div></div>`; }).join("") || `<p class="panel-b note">No medicines recorded.</p>`}
-     </section>
+          ${!m.rel ? `<button type="button" class="btn" data-release="${m.id}" ${m.ver ? "" : "disabled"}>Review done · release target</button>` : ""}</div></div>`; }).join("");
+}
+function vMeds(){
+  const p = D.profile, [gs] = gateState();
+  const gateChip = gs==="ok" ? `<span class="chip c-rout">Calorie target active</span>` : gs==="hold" ? `<span class="chip c-gate">Calorie target withheld</span>` : `<span class="chip c-prio">Calorie target on caution hold</span>`;
+  return `<div class="view-head"><div><div class="eyebrow">Medicine follow-up · proposed for Blueprint v1.3</div>
+    <h1>Medicines</h1><p>The patient enters medicines in their app; you verify them here. Each medicine's class sets its follow-up automatically. The app never changes a dose.</p></div></div>
+   <div class="grid">
+     <section class="panel"><div class="panel-h"><h2>${p ? esc(p.name) : "Demo patient"} · medicine list</h2>${p ? gateChip : ""}</div>
+      ${medRows() || `<p class="panel-b note" style="margin:0">${p ? "No medicines entered yet." : "No demo patient yet. Switch role to Patient and register to enter medicines."}</p>`}</section>
      <section class="panel"><div class="panel-h"><h2>Follow-up by medicine class</h2><span class="note">for expert-panel approval</span></div>
       <div class="scroll-x"><table class="tbl"><thead><tr><th>Class</th><th>Examples</th><th>Calorie target</th><th>Automatic follow-up</th></tr></thead><tbody>
       ${Object.entries(CLS).map(([k,c]) => `<tr><td><b>${c.en}</b><span class="ar" lang="ar">${c.ar}</span></td><td class="note">${Object.values(DRUGS).filter(d=>d.c===k).map(d=>d.b).join(", ")}</td><td>${c.gate==="hold"?`<span class="chip c-gate">Withheld</span>`:c.gate==="caution"?`<span class="chip c-prio">Caution</span>`:`<span class="note">No change</span>`}</td><td class="note">${c.fu.join("; ")}</td></tr>`).join("")}
       </tbody></table></div>
       <p class="note panel-b" style="margin:0;border-top:1px solid var(--rule)">Brand names are examples. The final list should come from the medicines registered in Iraq.</p></section>
-    </div>
    </div>`;
+}
+function vPatients(){
+  const list = [...(D.profile ? [DEMO] : []), ...Object.keys(P)];
+  if (!list.includes(S.supSel)) S.supSel = list[0];
+  const sel = S.supSel;
+  const item = pid => {
+    if (pid === DEMO){ const p = D.profile; return `<button type="button" class="pt-item" data-pt="${pid}" aria-current="${sel===pid}"><b>${esc(p.name)}</b><span class="live">LIVE</span><span>${p.sex} · ${p.age} y · BMI ${bmiOf(curW(), p.h).toFixed(1)}</span><span>${D.feed[0] ? agoEn(D.feed[0].at) : ""}</span></button>`; }
+    const r = P[pid]; return `<button type="button" class="pt-item" data-pt="${pid}" aria-current="${sel===pid}"><b class="mono">${pid}</b><span>synthetic</span><span>${r.sex} · ${r.age} y · BMI ${r.bmi}</span><span></span></button>`;
+  };
+  return `<div class="view-head"><div><div class="eyebrow">Care team · المرضى</div><h1>Patients</h1><p>Everything the demo patient enters arrives here: profile, food, activity, weight and medicines. Set the target weight and send a notification to a chosen page of their app.</p></div></div>
+   ${D.profile ? "" : `<div class="box" style="margin-bottom:16px">No demo patient yet. Choose <b>Switch role → Patient</b> and register to see live entries here.</div>`}
+   <div class="pt-grid"><section class="panel"><div class="panel-h"><h2>Assigned patients</h2><span class="note">${list.length}</span></div>${list.map(item).join("")}</section>
+    <div style="min-width:0">${sel === DEMO ? demoDetail() : synthDetail(sel)}</div></div>`;
+}
+function demoDetail(){
+  const p = D.profile, w = curW(), b = bmiOf(w, p.h), g = demoGate(), T = D.target;
+  const tf = todayFood(), ta = todayActs(), eaten = sum(tf, foodK), burned = Math.round(sum(ta, x => x.kcal));
+  const cm = p.comorb.map(k => COMORB.find(c => c[0]===k)[2]);
+  const ps = p.psh.map(k => PSH.find(c => c[0]===k)[2]).concat(p.pshOther ? [p.pshOther] : []);
+  const flags = [p.preg && "Pregnant", p.bf && "Breastfeeding", p.ed && "Eating-disorder history"].filter(Boolean);
+  const gateTxt = g.status==="ok" ? `<span class="chip c-rout">${fmt(g.kcal)} kcal/day</span>` : g.status==="hold" ? `<span class="chip c-gate">Withheld</span>` : `<span class="chip c-prio">Caution hold</span>`;
+  const t5 = (p.w*0.95).toFixed(1), t10 = (p.w*0.9).toFixed(1);
+  return `<div class="grid">
+   <section class="panel"><div class="panel-h"><h2>${esc(p.name)} <span class="note mono">${DEMO}</span></h2><span class="live">LIVE DEMO ACCOUNT</span></div>
+    <div class="facts" style="border:0;border-radius:0">
+     <div><div class="k">Sex · age</div><div class="v">${p.sex==="F"?"Female":"Male"} · ${p.age}</div></div>
+     <div><div class="k">Height · weight</div><div class="v">${p.h} cm · ${w} kg</div><div class="s">start ${p.w} kg</div></div>
+     <div><div class="k">BMI</div><div class="v">${b.toFixed(1)}</div><div class="s">${bmiCat(b)[2]}</div></div>
+     <div><div class="k">Target weight</div><div class="v">${T && T.kg ? T.kg + " kg" : T && T.status==="pending" ? "Requested" : "—"}</div><div class="s">${T && T.kg ? `set by ${T.setBy}` : T ? "patient asked you to set it" : ""}</div></div>
+     <div><div class="k">Calorie target</div><div class="v" style="font-size:15px">${gateTxt}</div></div>
+     <div><div class="k">Today</div><div class="v">${fmt(eaten)} in · ${fmt(burned)} out</div><div class="s">kcal · ${sum(ta, x => x.min)} active min</div></div>
+    </div></section>
+   <div class="two"><div class="grid">
+    <section class="panel"><div class="panel-h"><h2>Health history</h2></div><div class="panel-b" style="display:grid;gap:10px;font-size:13px">
+      <div><div class="eyebrow">Comorbidities</div>${cm.length ? cm.join(", ") : "None reported"}</div>
+      <div><div class="eyebrow">Past medical history</div>${esc(p.pmh || "None reported")}</div>
+      <div><div class="eyebrow">Past surgical history</div>${ps.length ? esc(ps.join(", ")) : "None reported"}</div>
+      <div><div class="eyebrow">Activity level</div>${(ACTLV.find(a => a[0]===p.act) || ACTLV[1])[2]}</div>
+      ${flags.length ? `<div><span class="chip c-gate">${flags.join(" · ")}</span></div>` : ""}
+      <div><div class="eyebrow">Medicines</div>${D.meds.length ? D.meds.map(m => `${DRUGS[m.k].b} ${m.dose} <span class="src ${m.ver?"v":""}">${m.ver?"verified":"self-reported"}</span>`).join("<br>") : "None"}<div><a href="#meds" class="note">Open Medicines →</a></div></div>
+    </div></section>
+    <section class="panel"><div class="panel-h"><h2>Target weight</h2>${T && T.status==="pending" ? `<span class="chip c-prio">Waiting for you</span>` : ""}</div><div class="panel-b form">
+      <p class="note" style="margin:0">Common first goal: 5–10% loss from ${p.w} kg, i.e. ${t10}–${t5} kg. Lowest healthy weight for ${p.h} cm: ${(18.5*Math.pow(p.h/100,2)).toFixed(1)} kg.</p>
+      <div class="row2"><label class="fld" for="sup-target">Target (kg)<input id="sup-target" type="number" step="0.1" value="${T && T.kg ? T.kg : t5}"></label><div class="fld" style="justify-content:flex-end"><button type="button" class="btn pri" data-set-target>${T && T.kg ? "Update target" : "Set target"}</button></div></div>
+      <div class="p-err" id="tg-err"></div>
+      <p class="note" style="margin:0">The patient is notified on their Home page.</p></div></section>
+    <section class="panel"><div class="panel-h"><h2>Today's food</h2><span class="note">${fmt(eaten)} kcal${g.status==="ok" ? ` of ${fmt(g.kcal)}` : ""}</span></div>
+      ${tf.length ? `<div class="scroll-x"><table class="tbl"><tbody>${tf.map(x => `<tr><td class="mono" style="font-size:11.5px">${hm(x.at)}</td><td>${MEALS.find(m => m[0]===x.meal)[2]}</td><td>${FOODS[x.f].en} × ${x.qty}</td><td class="num" style="text-align:end">${foodK(x)} kcal</td></tr>`).join("")}</tbody></table></div>` : `<p class="panel-b note" style="margin:0">Nothing logged today.</p>`}</section>
+    <section class="panel"><div class="panel-h"><h2>Today's activity</h2><span class="note">${sum(ta, x => x.min)} min · ${burned} kcal · week ${weekMin()}/150 min</span></div>
+      ${ta.length ? `<div class="scroll-x"><table class="tbl"><tbody>${ta.map(x => `<tr><td class="mono" style="font-size:11.5px">${hm(x.at)}</td><td>${ACTS[x.a].en}</td><td class="num">${x.min} min</td><td class="num" style="text-align:end">${Math.round(x.kcal)} kcal</td></tr>`).join("")}</tbody></table></div>` : `<p class="panel-b note" style="margin:0">Nothing logged today.</p>`}</section>
+   </div><div class="grid">
+    <section class="panel"><div class="panel-h"><h2>Send a notification</h2><span class="note">shown on the chosen page</span></div><div class="panel-b form">
+      <div class="q-filter" style="padding:0;border:0" role="group" aria-label="Page of the patient app">${NPAGES.map(([k,a,en]) => `<button type="button" data-npage="${k}" aria-pressed="${S.npage===k}">${en} · <span lang="ar">${a}</span></button>`).join("")}</div>
+      <div class="chips-row" dir="rtl">${NTPL.map((t,i) => `<button type="button" data-tpl="${i}" style="font-size:12px">${t}</button>`).join("")}</div>
+      <textarea id="note-text" dir="rtl" aria-label="Notification text" placeholder="اكتب الرسالة بالعربي…"></textarea>
+      <div><button type="button" class="btn pri" data-send-note>Send to ${esc(p.name)}</button></div>
+      ${D.notes.length ? `<ul class="audit">${D.notes.slice(0,6).map(n => `<li><time>${hm(n.at)}</time><span><span dir="rtl" lang="ar">${esc(n.text)}</span> <span class="note">· ${NPAGES.find(x => x[0]===n.page)[2]} · ${n.read ? "read" : "unread"}</span></span></li>`).join("")}</ul>` : ""}
+    </div></section>
+    <section class="panel"><div class="panel-h"><h2>Activity feed</h2><span class="note">every entry, newest first</span></div><div class="panel-b">${feedList(25)}</div></section>
+   </div></div>
+   </div></div>`;
+}
+function synthDetail(pid){
+  const r = P[pid];
+  return `<section class="panel"><div class="panel-h"><h2><span class="mono">${pid}</span> · ${r.sex}, ${r.age} y</h2><span class="chip c-mute">Synthetic record</span></div><div class="panel-b" style="display:grid;gap:12px">
+   <dl class="dl"><dt>BMI</dt><dd>${r.bmi} · ${bmiCat(r.bmi)[2]}</dd><dt>Condition</dt><dd>${esc(r.cond)}</dd><dt>Medicines</dt><dd>${esc(r.meds)}</dd></dl>
+   <table class="vals"><thead><tr><th>Measure</th><th>Value</th><th>When</th><th>Source</th></tr></thead><tbody>${r.vals.map(v => `<tr><td>${v[0]}</td><td class="num">${v[1]}</td><td>${v[2]}</td><td><span class="src ${v[3]?"v":""}">${v[3]?"verified":"self-reported"}</span></td></tr>`).join("")}</tbody></table>
+   <div><div class="eyebrow">Weight, 12 weeks</div>${spark(r.w)}</div>
+   <p class="note" style="margin:0">Live entries and notifications work for the demo patient account.</p></div></section>`;
 }
 
 function vQueue(){
   const list = QUEUE.filter(q => S.filter==="all" || q.lv===S.filter);
-  const q = QUEUE.find(x=>x.id===S.sel) || QUEUE[0], p = P[q.pid], s = slaOf(q), [lab,chip] = LV[q.lv];
+  const q = QUEUE.find(x=>x.id===S.sel) || QUEUE[0], p = rec(q.pid), s = slaOf(q), [lab,chip] = LV[q.lv];
   const log = S.audit[q.id] || [];
   const F = [["all","All"],["emer","Emergency"],["prio","Priority"],["gate","Gate"],["rout","Routine"]];
   return `<div class="view-head"><div><div class="eyebrow">Asynchronous tele-support · طابور الرعاية</div>
@@ -1086,19 +1411,22 @@ function vGov(){
 }
 
 /* ---------- wiring ---------- */
-const VIEWS = {overview:vOverview, bmi:vBMI, queue:vQueue, meds:vMeds, safety:vSafety, research:vResearch, data:() => vFood() + vGov()};
+const VIEWS = {overview:vOverview, patients:vPatients, bmi:vBMI, queue:vQueue, meds:vMeds, safety:vSafety, research:vResearch, data:() => vFood() + vGov()};
 const ALIAS = {food:"data", governance:"data"};
 function current(){
-  if (!S.role) return "signin";
+  if (!S.role) return "start";
+  if (S.role === "patient") return "patient";
   let h = location.hash.replace("#",""); h = ALIAS[h] || h;
-  const allowed = ROLES[S.role].tabs; return allowed.includes(h) ? h : allowed[0];
+  return ROLES.sup.tabs.includes(h) ? h : "overview";
 }
 function render(){
-  const v = current(), R = ROLES[S.role];
-  const nav = $("nav.tabs"); nav.hidden = !R; $(".clock").hidden = !R;
-  nav.innerHTML = R ? R.tabs.map(t => `<a href="#${t}" aria-current="${t===v?"page":"false"}">${TABS[t]}</a>`).join("") : "";
-  $("#who").innerHTML = R ? `<span>${R.name} · ${R.id}</span><button type="button" data-signout>Sign out</button>` : "";
-  $("#view").innerHTML = v === "signin" ? vSignin() : VIEWS[v]();
+  const v = current(), isP = v === "patient", sup = S.role === "sup", main = $("#view");
+  $(".band").hidden = isP; document.querySelector("footer").hidden = isP;
+  main.classList.toggle("p-mode", isP); main.classList.toggle("wrap", !isP);
+  const nav = $("nav.tabs"); nav.hidden = !sup; $(".clock").hidden = !sup;
+  nav.innerHTML = sup ? ROLES.sup.tabs.map(t => `<a href="#${t}" aria-current="${t===v?"page":"false"}">${TABS[t]}</a>`).join("") : "";
+  $("#who").innerHTML = sup ? `<span>Supervisor · care team</span><button type="button" data-switch>Switch role</button>` : "";
+  main.innerHTML = v === "start" ? vStart() : isP ? vPatient() : VIEWS[v]();
   if (v==="safety") { runGate(); runBP(); runWt(); }
   if (v==="bmi") runBMI();
 }
@@ -1150,56 +1478,144 @@ function runWt(){
 }
 function addAudit(id, text){ (S.audit[id] = S.audit[id] || []).push([hhmm(now()), text]); }
 
-document.addEventListener("click", e => {
-  const role = e.target.closest("[data-role]");
-  if (role){ S.role = role.dataset.role; store.set("mz-role", S.role); const first = ROLES[S.role].tabs[0]; if (location.hash === "#"+first) render(); else location.hash = first; return; }
-  if (e.target.closest("[data-signout]")){ S.role = null; store.set("mz-role", ""); history.replaceState(null, "", location.pathname + location.search); render(); return; }
-  const pt = e.target.closest("[data-ph-tab]");
-  if (pt && !pt.disabled){ S.phTab = pt.dataset.phTab; render(); return; }
-  const pick = e.target.closest("[data-pick]"); if (pick){ S.draft = pick.dataset.pick; render(); return; }
-  if (e.target.closest("[data-cancel-med]")){ S.draft = null; render(); return; }
-  if (e.target.closest("[data-add-med]")){
-    const k = S.draft, c = CLS[DRUGS[k].c], ph = $("#ph-photo");
-    const m = {id:S.nextMed++, k, dose:$("#ph-dose").value, f:+$("#ph-freq").value, t:+$("#ph-time").value, ver:false, rel:!c.gate, photo:!!(ph && ph.files && ph.files.length), q:null};
-    S.meds.push(m); medQueue(m, 0); S.draft = null;
-    toastMsg = c.gate==="hold" ? "أُضيف الدواء. هدف السعرات موقوف لحين مراجعة الصيدلاني." : "أُضيف الدواء وأُرسل للصيدلاني للتأكيد.";
-    render(); showToast(); return; }
-  const del = e.target.closest("[data-del-med]");
-  if (del){ const id = +del.dataset.delMed, m = S.meds.find(x => x.id === id);
-    if (m){ S.meds = S.meds.filter(x => x.id !== id); if (m.q && !S.done[m.q]){ addAudit(m.q, "Medicine removed by the participant"); S.done[m.q] = "Removed by participant"; } }
-    render(); return; }
-  const ver = e.target.closest("[data-verify]");
-  if (ver){ const m = S.meds.find(x => x.id === +ver.dataset.verify); m.ver = true;
-    if (m.q){ addAudit(m.q, "Verified against box or prescription by clinical pharmacist CP-02"); if (m.rel) S.done[m.q] = "Verified"; }
-    render(); return; }
-  const rel = e.target.closest("[data-release]");
-  if (rel){ const m = S.meds.find(x => x.id === +rel.dataset.release); m.rel = true;
-    if (m.q){ addAudit(m.q, "Safety review complete; calorie target released by CP-02"); S.done[m.q] = "Review done"; }
-    render(); return; }
-  const qb = e.target.closest("[data-q]");
-  if (qb){ S.sel = qb.dataset.q; if (current()!=="queue") location.hash = "queue"; else render(); return; }
-  const f = e.target.closest("[data-f]"); if (f){ S.filter = f.dataset.f; render(); return; }
-  const act = e.target.closest("[data-act]");
-  if (act){ const a = act.dataset.act, txt = ($("#reply")||{}).value || "";
-    if (a==="Replied" && !txt.trim()){ $("#reply").focus(); $("#reply").placeholder = "اكتب الرد أولاً · write a reply first"; return; }
-    addAudit(S.sel, `${a} by clinical pharmacist CP-02${a==="Replied"?` · "${txt.trim().slice(0,80)}"`:""}`);
-    if (a!=="Replied") S.done[S.sel] = a; render(); return; }
-  const cup = e.target.closest("[data-cup]");
-  if (cup){ const i = +cup.dataset.cup, nv = i+1===S.water ? i : i+1; if (nv > S.water) award((nv-S.water)*5); S.water = nv; render(); return; }
-  const tk = e.target.closest("[data-task]");
-  if (tk){ const k = tk.dataset.task; S.tasks[k] = !S.tasks[k]; if (S.tasks[k]) award(+(tk.querySelector(".pt").textContent.replace(/[^\d٠-٩]/g,"").replace(/[٠-٩]/g,c=>"٠١٢٣٤٥٦٧٨٩".indexOf(c)))); render(); return; }
-  const go = e.target.closest("[data-goto]"); if (go){ S.sel = "q7"; location.hash = go.dataset.goto; }
-});
+function obNext(){
+  const st = S.obStep || 1, err = $("#ob-err"), val = id => (document.getElementById(id) || {}).value, chk = id => !!(document.getElementById(id) || {}).checked;
+  const fail = m => { err.textContent = m; };
+  if (st === 1){
+    const name = (val("ob-name") || "").trim(), sb = $('[data-seg="sex"] [aria-pressed="true"]'), age = +val("ob-age"), h = +val("ob-h"), w = +val("ob-w"), act = +val("ob-act");
+    if (name.length < 2) return fail("اكتب اسمك.");
+    if (!sb) return fail("اختر الجنس.");
+    if (!(age >= 18 && age <= 100)) return fail("العمر لازم يكون بين ١٨ و١٠٠ سنة.");
+    if (!(h >= 120 && h <= 220)) return fail("الطول لازم يكون بين ١٢٠ و٢٢٠ سم.");
+    if (!(w >= 30 && w <= 300)) return fail("الوزن لازم يكون بين ٣٠ و٣٠٠ كغم.");
+    const first = !D.profile;
+    D.profile = Object.assign(D.profile || {comorb:[], psh:[], pmh:"", pshOther:"", preg:false, bf:false, ed:false, created:Date.now()}, {name, sex:sb.dataset.v, age, h, w:Math.round(w*10)/10, act});
+    if (D.profile.sex === "M"){ D.profile.preg = false; D.profile.bf = false; D.profile.comorb = D.profile.comorb.filter(k => k !== "pcos"); D.profile.psh = D.profile.psh.filter(k => k !== "cs"); }
+    logFeed("profile", first ? `${name} started registration (${D.profile.sex === "F" ? "female" : "male"}, ${age} y, ${h} cm, ${D.profile.w} kg)` : "Basic details updated");
+  } else if (st === 2){
+    const p = D.profile;
+    p.comorb = [...document.querySelectorAll('input[name="cm"]:checked')].map(x => x.value);
+    p.psh = [...document.querySelectorAll('input[name="ps"]:checked')].map(x => x.value);
+    p.pmh = (val("ob-pmh") || "").trim(); p.pshOther = (val("ob-psh") || "").trim();
+    p.preg = chk("ob-preg"); p.bf = chk("ob-bf"); p.ed = chk("ob-ed");
+    logFeed("profile", `Health history saved: ${p.comorb.length} comorbidities, ${p.psh.length + (p.pshOther ? 1 : 0)} past operations`);
+  } else if (st === 3){
+    logFeed("profile", `Medicines step completed (${D.meds.length} medicines)`);
+  } else {
+    const mb = $('[data-seg="tmode"] [aria-pressed="true"]'), mode = mb ? mb.dataset.v : "self", p = D.profile, w = curW();
+    if (mode === "self"){
+      const kg = Math.round(+val("ob-target") * 10) / 10, lo = 18.5 * Math.pow(p.h/100, 2);
+      if (!(kg > 0)) return fail("اكتب الوزن المستهدف.");
+      if (kg >= w) return fail("الوزن المستهدف لازم يكون أقل من وزنك الحالي.");
+      if (kg < lo) return fail(`هذا أقل من الوزن الصحي لطولك (${AR(lo.toFixed(1))} كغم).`);
+      D.target = {mode, kg, setBy:"patient", at:Date.now(), status:"set"};
+      logFeed("target", `Patient set target weight ${kg} kg`);
+    } else {
+      D.target = {mode, kg:null, setBy:null, at:Date.now(), status:"pending"};
+      logFeed("target", "Patient asked the care team to set the target weight");
+    }
+  }
+  if (st >= 4){
+    const wasNew = D.step < 5; D.step = 5; S.obStep = 0; S.pPage = "home";
+    if (wasNew) logFeed("profile", `${D.profile.name} completed registration`);
+    toastMsg = wasNew ? "تم التسجيل. أهلاً بك في ميزان!" : "تم حفظ التعديلات.";
+  } else { S.obStep = st + 1; if (D.step < 5) D.step = Math.max(D.step, S.obStep); }
+  save(); syncQueue(); render(); window.scrollTo(0,0); if (st >= 4) showToast();
+}
 let toastMsg = "";
 function showToast(){ setTimeout(() => { const t = $("#toast"); if (t) t.textContent = toastMsg; }, 0); }
-function award(p){
-  const room = Math.max(0, 40 - S.logPts), got = Math.min(room, p);
-  S.logPts += got; S.pts += got;
-  toastMsg = got < p ? "وصلتِ سقف نقاط اليوم. استمري بالتسجيل، فهو مفيد لكِ." : "+" + AR(got) + " نقاط";
-  showToast();
-}
+
+document.addEventListener("click", e => {
+  const T = e.target;
+  /* roles */
+  const role = T.closest("[data-role]");
+  if (role){ S.role = role.dataset.role; S.confirmReset = false;
+    if (S.role === "sup"){ if (location.hash === "#overview") render(); else location.hash = "overview"; } else { S.pPage = "home"; render(); }
+    window.scrollTo(0,0); return; }
+  if (T.closest("[data-switch]")){ S.role = null; S.draft = null; history.replaceState(null, "", location.pathname + location.search); render(); window.scrollTo(0,0); return; }
+  /* patient app */
+  const pg = T.closest("[data-pgo]"); if (pg){ S.pPage = pg.dataset.pgo; S.confirmReset = false; S.draft = null; render(); window.scrollTo(0,0); return; }
+  const sg = T.closest("[data-seg] [data-v]");
+  if (sg){ const box = sg.closest("[data-seg]"); box.querySelectorAll("[data-v]").forEach(b => b.setAttribute("aria-pressed", b === sg));
+    if (box.dataset.seg === "tmode"){ $("#tm-self").hidden = sg.dataset.v !== "self"; $("#tm-sup").hidden = sg.dataset.v !== "sup"; } return; }
+  if (T.closest("[data-ob-example]")){ const set = (id, v) => { const el = document.getElementById(id); if (el) el.value = v; };
+    set("ob-name", "زهراء علي"); set("ob-age", 38); set("ob-h", 165); set("ob-w", 98); set("ob-act", "1.375");
+    document.querySelectorAll('[data-seg="sex"] [data-v]').forEach(b => b.setAttribute("aria-pressed", b.dataset.v === "F")); return; }
+  if (T.closest("[data-ob-back]")){ S.obStep = Math.max(1, (S.obStep || 1) - 1); render(); window.scrollTo(0,0); return; }
+  if (T.closest("[data-ob-next]")){ obNext(); return; }
+  const fd = T.closest("[data-food]"); if (fd){ S.foodPick = fd.dataset.food; S.qty = 1; render(); return; }
+  const ml = T.closest("[data-meal]"); if (ml){ S.meal = ml.dataset.meal; render(); return; }
+  const qt = T.closest("[data-qty]"); if (qt){ S.qty = Math.min(10, Math.max(0.5, S.qty + 0.5 * (+qt.dataset.qty))); render(); return; }
+  if (T.closest("[data-add-food]")){ const f = FOODS[S.foodPick], x = {id:nid(), at:Date.now(), f:S.foodPick, qty:S.qty, meal:S.meal};
+    D.food.push(x); logFeed("food", `Logged ${f.en} × ${x.qty} for ${MEALS.find(m => m[0]===x.meal)[2].toLowerCase()} (${foodK(x)} kcal)`); save();
+    toastMsg = `أُضيف: ${f.ar} (${AR(foodK(x))} سعرة)`; S.foodPick = null; S.qty = 1; S.foodQ = ""; render(); showToast(); return; }
+  const dfd = T.closest("[data-del-food]");
+  if (dfd){ const id = +dfd.dataset.delFood, x = D.food.find(y => y.id === id); D.food = D.food.filter(y => y.id !== id); if (x) logFeed("food", `Removed ${FOODS[x.f].en} from the food log`); save(); render(); return; }
+  const ap = T.closest("[data-apick]"); if (ap){ S.actPick = ap.dataset.apick; render(); return; }
+  const mn = T.closest("[data-min]"); if (mn){ S.min = +mn.dataset.min; render(); return; }
+  if (T.closest("[data-add-activity]")){ const a = ACTS[S.actPick], m = Math.round(+(($("#act-min") || {}).value) || S.min);
+    if (!(m >= 1 && m <= 300)) return;
+    const x = {id:nid(), at:Date.now(), a:S.actPick, min:m, kcal:kcalMin(a.met, curW()) * m};
+    D.acts.push(x); logFeed("activity", `${a.en} for ${m} min (≈${Math.round(x.kcal)} kcal)`); save();
+    toastMsg = `أحسنت! ${a.ar} ${AR(m)} دقيقة (≈${AR(Math.round(x.kcal))} سعرة)`; S.actPick = null; render(); showToast(); return; }
+  const dac = T.closest("[data-del-act]");
+  if (dac){ const id = +dac.dataset.delAct, x = D.acts.find(y => y.id === id); D.acts = D.acts.filter(y => y.id !== id); if (x) logFeed("activity", `Removed ${ACTS[x.a].en} from the activity log`); save(); render(); return; }
+  if (T.closest("[data-log-wt]")){ const v = +$("#p-wt").value, er = $("#wt-err");
+    if (!(v >= 30 && v <= 300)){ er.textContent = "اكتب وزن بين ٣٠ و٣٠٠ كغم."; return; }
+    const prev = curW(), kg = Math.round(v * 10) / 10, dlt = kg - prev; D.weights.push({at:Date.now(), kg});
+    logFeed("weight", `Weight ${kg} kg (${dlt >= 0 ? "+" : "−"}${Math.abs(dlt).toFixed(1)} kg)`); save(); toastMsg = "تم تسجيل الوزن."; render(); showToast(); return; }
+  const rd = T.closest("[data-read]"); if (rd){ const n = D.notes.find(x => x.id === +rd.dataset.read); if (n && !n.read){ n.read = true; logFeed("note", "Patient read a notification"); save(); } render(); return; }
+  if (T.closest("[data-edit-profile]")){ S.obStep = 1; render(); window.scrollTo(0,0); return; }
+  if (T.closest("[data-reset]")){ S.confirmReset = true; render(); return; }
+  if (T.closest("[data-reset-yes]")){ D = D0(); save(); syncQueue(); S.confirmReset = false; S.obStep = 1; S.draft = null; render(); window.scrollTo(0,0); return; }
+  /* medicines, patient side */
+  const pick = T.closest("[data-pick]"); if (pick){ S.draft = pick.dataset.pick; render(); return; }
+  if (T.closest("[data-cancel-med]")){ S.draft = null; render(); return; }
+  if (T.closest("[data-add-med]")){
+    const k = S.draft, d = DRUGS[k], c = CLS[d.c], ph = $("#ph-photo");
+    const m = {id:nid(), k, dose:$("#ph-dose").value, f:+$("#ph-freq").value, t:+$("#ph-time").value, ver:false, rel:!c.gate, photo:!!(ph && ph.files && ph.files.length), at:Date.now()};
+    D.meds.push(m); logFeed("med", `Entered ${d.b} ${m.dose}, ${FREQ[m.f][1]} (${c.en}${d.ob ? ", anti-obesity" : ""})`); save(); syncQueue(); S.draft = null;
+    toastMsg = c.gate === "hold" ? "أُضيف الدواء. هدف السعرات موقوف لحين مراجعة الصيدلاني." : "أُضيف الدواء وأُرسل للصيدلاني للتأكيد.";
+    render(); showToast(); return; }
+  const del = T.closest("[data-del-med]");
+  if (del){ const id = +del.dataset.delMed, m = D.meds.find(x => x.id === id);
+    if (m){ D.meds = D.meds.filter(x => x.id !== id); logFeed("med", `Removed ${DRUGS[m.k].b} from the medicine list`); save(); syncQueue(); }
+    render(); return; }
+  /* supervisor */
+  const ptb = T.closest("[data-pt]"); if (ptb){ S.supSel = ptb.dataset.pt; render(); return; }
+  if (T.closest("[data-open-demo]")){ S.supSel = DEMO; location.hash = "patients"; return; }
+  const np = T.closest("[data-npage]"); if (np){ S.npage = np.dataset.npage; np.parentElement.querySelectorAll("[data-npage]").forEach(b => b.setAttribute("aria-pressed", b === np)); return; }
+  const tp = T.closest("[data-tpl]"); if (tp){ const ta = $("#note-text"); ta.value = NTPL[+tp.dataset.tpl]; ta.focus(); return; }
+  if (T.closest("[data-send-note]")){ const ta = $("#note-text"), txt = ta.value.trim();
+    if (!txt){ ta.focus(); ta.placeholder = "اكتب الرسالة أولاً · write the message first"; return; }
+    sendNote(S.npage, txt, "Supervisor sent a notification"); render(); return; }
+  if (T.closest("[data-set-target]")){ const p = D.profile, kg = Math.round(+$("#sup-target").value * 10) / 10, lo = 18.5 * Math.pow(p.h/100, 2), er = $("#tg-err");
+    if (!(kg > 0) || kg >= curW()) { er.textContent = "Enter a target below the current weight."; return; }
+    if (kg < lo){ er.textContent = `Below the healthy range for this height (${lo.toFixed(1)} kg).`; return; }
+    D.target = {mode: D.target ? D.target.mode : "sup", kg, setBy:"supervisor", at:Date.now(), status:"set"};
+    sendNote("home", `حدد فريق الرعاية وزنك المستهدف: ${AR(kg)} كغم.`, `Supervisor set target weight ${kg} kg; patient notified`, "target"); syncQueue(); render(); return; }
+  const ver = T.closest("[data-verify]");
+  if (ver){ const m = D.meds.find(x => x.id === +ver.dataset.verify); if (m){ m.ver = true; sendNote("meds", `أكد الصيدلاني دواء ${DRUGS[m.k].ba}.`, `Pharmacist verified ${DRUGS[m.k].b}; patient notified`, "med"); syncQueue(); } render(); return; }
+  const rel = T.closest("[data-release]");
+  if (rel){ const m = D.meds.find(x => x.id === +rel.dataset.release); if (m){ m.rel = true; sendNote("home", `انتهت مراجعة الصيدلاني لدواء ${DRUGS[m.k].ba}. تم تفعيل هدف السعرات.`, `Safety review done for ${DRUGS[m.k].b}; calorie target released`, "med"); syncQueue(); } render(); return; }
+  const qb = T.closest("[data-q]");
+  if (qb){ S.sel = qb.dataset.q; if (current() !== "queue") location.hash = "queue"; else render(); return; }
+  const f = T.closest("[data-f]"); if (f){ S.filter = f.dataset.f; render(); return; }
+  const act = T.closest("[data-act]");
+  if (act){ const a = act.dataset.act, txt = ($("#reply") || {}).value || "", q = QUEUE.find(x => x.id === S.sel);
+    if (a === "Replied" && !txt.trim()){ $("#reply").focus(); $("#reply").placeholder = "اكتب الرد أولاً · write a reply first"; return; }
+    addAudit(S.sel, `${a} by the care team${a === "Replied" ? ` · "${txt.trim().slice(0,80)}"` : ""}`);
+    if (a === "Replied" && q && q.pid === DEMO) sendNote("home", txt.trim(), "Care team replied from the queue");
+    if (a !== "Replied") S.done[S.sel] = a; render(); return; }
+});
 document.addEventListener("input", e => {
-  if (e.target.id === "ph-q"){ $("#ph-sugg").innerHTML = sugg(e.target.value); return; }
+  const id = e.target.id;
+  if (id === "ph-q"){ $("#ph-sugg").innerHTML = sugg(e.target.value); return; }
+  if (id === "food-q"){ S.foodQ = e.target.value; $("#food-list").innerHTML = foodList(); return; }
+  if (id === "act-min"){ const m = Math.round(+e.target.value);
+    if (m >= 1 && m <= 300 && S.actPick){ S.min = m; $("#act-k").textContent = "≈ " + AR(Math.round(kcalMin(ACTS[S.actPick].met, curW()) * m)) + " سعرة";
+      document.querySelectorAll("[data-min]").forEach(b => b.setAttribute("aria-pressed", +b.dataset.min === m)); }
+    return; }
   if (e.target.closest("#bmiF")) runBMI();
   else if (e.target.closest("#gateF")) runGate();
   else if (e.target.closest("#bpF")) runBP();
@@ -1208,8 +1624,16 @@ document.addEventListener("input", e => {
 document.addEventListener("submit", e => e.preventDefault());
 $("#clock").value = S.clock;
 $("#clock").addEventListener("change", e => { S.clock = e.target.value; store.set("mz-clock", S.clock); render(); });
-window.addEventListener("hashchange", () => { if (current() === "meds") S.phTab = "meds"; render(); window.scrollTo(0,0); });
-if (location.hash === "#meds") S.phTab = "meds";
+window.addEventListener("hashchange", () => { if (S.role === "sup"){ render(); window.scrollTo(0,0); } });
+/* live sync between a Patient tab and a Supervisor tab in the same browser */
+window.addEventListener("storage", e => {
+  if (e.key !== DKEY) return;
+  D = loadD(); syncQueue();
+  const a = document.activeElement;
+  if (a && (a.tagName === "INPUT" || a.tagName === "TEXTAREA" || a.tagName === "SELECT") && a.value) return;
+  render();
+});
+syncQueue();
 render();
 })();
 </script>

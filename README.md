@@ -6,15 +6,22 @@ Live prototype: https://maytham-altaan.github.io/Arabic-Clinically-Integrated-Ob
 
 `dashboard/index.html` is a self-contained, clickable prototype built from **Blueprint v1.2 (October 2026)**. Open it in any browser; it needs no build step.
 
+Every visit starts with a choice: **Patient (المستخدم)** or **Supervisor (المشرف)**.
+
+### Patient app (Arabic)
+1. **Registration in four steps:** name, sex, age, height, weight and activity level; comorbidities, past medical and surgical history and a safety screen; current medicines (anti-obesity and others, Iraqi brand-name search); target weight set by the patient or requested from the supervisor.
+2. **Home:** calorie target behind the safety gate, today's calories eaten and burned, BMI, target progress, weekly activity minutes, weight logging.
+3. **Food:** calorie calculator with Iraqi example foods, portions and meals (example values, not validated).
+4. **Activity:** activities with estimated calories for the patient's weight (MET × 3.5 × kg ÷ 200 per minute) and minutes toward 150 per week.
+5. **Medicines, notifications and profile:** messages from the care team appear on the page the supervisor chose and in the notifications list.
+
+### Supervisor
 | View | What it shows |
 |---|---|
-| Sign-in (demo) | Choose a role. Clinical pharmacist: Overview, Care queue, Medicines, BMI, Safety rules. Supervisor / PI: Research, BMI, Safety rules, Data & privacy (coded data only). Demo only, not real authentication |
-| Overview | The participant's Arabic app screen (with BMI and first weight-loss goal) beside the pharmacist's priorities and the participant's BMI position |
-| BMI | Body mass index calculator: WHO category, healthy weight range for height, 5% and 10% targets, waist-circumference risk, RCT BMI/age check, source label and a 12-week trend |
-| Care queue | Asynchronous tele-support items sorted by safety level, with deadlines counted in staffed working time (Sun–Thu 09:00–17:00 Baghdad), source-labelled clinical values and an audit trail |
-| Medicines | Participant enters medicines on the phone (Iraqi brand-name search, class filled automatically, dose, frequency, time, optional box photo). Pharmacist verifies each one; the class sets follow-up and the calorie-target gate (insulin/sulfonylurea withheld, GLP-1 caution). Proposed for Blueprint v1.3 |
-| Safety rules | Live calorie-target gate (exclusions, cautions, 1,200/1,500 kcal floors), BP red-flag and weight-change rules from §10.1 and §10.3 |
-| Research | Simulated Phase II pilot: active days, engaged weeks, ≥70% adherence, retention, SUS, and the RCT endpoints |
-| Data & privacy | Food-composition source hierarchy and provenance, role-based access, security controls, tele-support staffing and the support week |
+| Dashboard | Safety items, service window, gate holds, pilot adherence and the live demo patient's day |
+| Patients | The demo patient's profile, history, target weight (set or update), today's food and activity, a full activity feed and a notification composer that targets a page of the patient app; plus synthetic patients |
+| Care queue | Safety items sorted by level with working-hour deadlines; new medicines and target requests from the demo patient appear here |
+| Medicines | Verify each medicine; insulin/sulfonylurea withhold the calorie target until released, GLP-1 sets caution; follow-up by class (proposed for Blueprint v1.3) |
+| BMI, Rules, Research, Data & privacy | BMI tool, proposed safety rules, simulated pilot cohort, food provenance and role-based access |
 
-All records are synthetic. Every threshold is a proposed prototype rule pending clinical-expert panel review and JEPeM/USM ethics approval. The energy equation (Mifflin–St Jeor) is a placeholder for the panel to confirm.
+**Demo limits:** entries are stored in the browser (localStorage), not on a server. A Patient tab and a Supervisor tab in the same browser update each other live; different devices do not share data. The real system needs a secure backend with individual accounts and two-step verification on the approved study server (Blueprint §10.5). Every threshold is a proposed prototype rule pending clinical-expert panel review and JEPeM/USM ethics approval.
