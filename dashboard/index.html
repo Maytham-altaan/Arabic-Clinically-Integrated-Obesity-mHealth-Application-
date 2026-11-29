@@ -49,11 +49,11 @@ h1,h2,h3{text-wrap:balance;margin:0}
   background-image:radial-gradient(120% 140% at 15% -20%,rgba(255,255,255,.16),transparent 55%),
   url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='26'%3E%3Cpath d='M0 .5H56M0 13.5H56M.5 0V13M28.5 13V26' stroke='%23ffffff' stroke-opacity='.11'/%3E%3C/svg%3E");
   color:#fff;border-bottom:3px solid var(--band-ink)}
-.band-in{display:flex;flex-wrap:wrap;align-items:center;gap:10px 22px;padding-block:12px 0}
+.band-in{display:flex;flex-wrap:wrap;align-items:center;gap:6px 22px;padding-block:10px 0}
 .brand{display:flex;align-items:center;gap:12px;min-width:0}
 .brand svg{flex:none}
 .brand-t{display:flex;flex-direction:column;line-height:1.1}
-.brand-t b{font-family:var(--f-kufi);font-weight:700;font-size:22px;color:var(--band-ink);letter-spacing:.02em}
+.brand-t b{font-family:var(--f-kufi);font-weight:700;font-size:20px;color:var(--band-ink);letter-spacing:.02em}
 .brand-t span{font-size:11.5px;color:var(--band-soft);letter-spacing:.04em}
 .band-tools{margin-inline-start:auto;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 .clock{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--band-soft)}
@@ -62,7 +62,7 @@ h1,h2,h3{text-wrap:balance;margin:0}
 .synth{font-size:11px;letter-spacing:.08em;text-transform:uppercase;border:1px dashed var(--band-ink);color:var(--band-ink);padding:3px 8px;border-radius:2px}
 nav.tabs{flex-basis:100%;display:flex;gap:2px;overflow-x:auto;scrollbar-width:none;margin-top:4px}
 nav.tabs::-webkit-scrollbar{display:none}
-nav.tabs a{flex:none;color:var(--band-soft);text-decoration:none;padding:9px 14px 10px;font-weight:500;font-size:13.5px;border-radius:var(--r) var(--r) 0 0;display:flex;gap:7px;align-items:baseline}
+nav.tabs a{flex:none;color:var(--band-soft);text-decoration:none;padding:8px 14px 9px;font-weight:500;font-size:14px;border-radius:var(--r) var(--r) 0 0;display:flex;gap:7px;align-items:baseline}
 nav.tabs a small{font-size:11px;opacity:.75}
 nav.tabs a:hover{color:#fff;background:rgba(255,255,255,.06)}
 nav.tabs a[aria-current="page"]{color:var(--band);background:var(--band-ink)}
@@ -258,7 +258,29 @@ svg text{font-family:var(--f-text)}
 footer{border-top:1px solid var(--rule);padding-block:18px 28px;color:var(--ink-3);font-size:12px}
 footer .wrap{display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-between}
 
+.bmi-grid{display:grid;grid-template-columns:minmax(0,330px) minmax(0,1fr);gap:16px;align-items:start}
+.bmi-big{display:flex;align-items:baseline;gap:10px 14px;flex-wrap:wrap}
+.bmi-big b{font-family:var(--f-kufi);font-size:64px;line-height:1;font-weight:600;font-variant-numeric:tabular-nums}
+.facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1px;background:var(--rule);border:1px solid var(--rule);border-radius:var(--r);overflow:hidden}
+.facts>div{background:var(--panel);padding:12px 14px;min-width:0}
+.facts .k{font-size:11.5px;color:var(--ink-3)}
+.facts .v{font-size:19px;font-weight:600;font-variant-numeric:tabular-nums;margin-top:2px}
+.facts .s{font-size:12px;color:var(--ink-2)}
+.cats{width:100%;border-collapse:collapse;font-size:12.5px}
+.cats td{padding:7px 8px;border-bottom:1px solid var(--rule)}
+.cats tr.on td{background:var(--sunk);font-weight:600}
+.cats i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-inline-end:8px;vertical-align:-1px}
+.ph-bmi .val{font-family:var(--f-kufi);font-size:30px;font-weight:600;line-height:1}
+.goal{height:8px;border-radius:4px;background:var(--sunk);overflow:hidden;margin-top:6px}
+.goal i{display:block;height:100%;background:var(--glaze);border-radius:4px}
+details.more{border-top:1px solid var(--rule)}
+details.more>summary{cursor:pointer;padding:10px 16px;font-size:12.5px;color:var(--ink-2);font-weight:600;list-style:none}
+details.more>summary::-webkit-details-marker{display:none}
+details.more>summary::before{content:"+";display:inline-block;width:16px;color:var(--glaze);font-weight:700}
+details.more[open]>summary::before{content:"\2212"}
+.legend-row{display:flex;gap:8px 14px;flex-wrap:wrap;align-items:center;font-size:12px;color:var(--ink-2);margin:-6px 0 16px}
 @media (max-width:1100px){
+  .bmi-grid{grid-template-columns:minmax(0,1fr)}
   .ov{grid-template-columns:minmax(0,1fr)}
   .phone-wrap{position:static}
   .se{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
@@ -275,6 +297,8 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-betw
   .phz:nth-child(odd){border-inline-start:0}
   .phz:nth-child(4){border-inline-start:1px solid var(--rule)}
   .view-head h1{font-size:22px}
+  .facts{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .bmi-big b{font-size:52px}
   .band{position:relative;top:0}
   .brand-t b{font-size:19px}
   .ph{height:auto}
@@ -291,7 +315,7 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-betw
         </g>
         <path d="M13 23h14M20 14v12M15 23l-2-5m2 5l2-5M25 23l-2-5m2 5l2-5" stroke="#F2D489" stroke-width="1.4" fill="none" stroke-linecap="round"/>
       </svg>
-      <div class="brand-t"><b>ميزان · Mizan</b><span>Clinically integrated obesity care · Blueprint v1.2</span></div>
+      <div class="brand-t"><b>ميزان · Mizan</b><span>Obesity care prototype · Blueprint v1.2</span></div>
     </div>
     <div class="band-tools">
       <label class="clock" for="clock">Demo clock (Baghdad)
@@ -304,12 +328,12 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-betw
       <span class="synth">Synthetic data</span>
     </div>
     <nav class="tabs" aria-label="Sections">
-      <a href="#overview">Overview <small>نظرة عامة</small></a>
-      <a href="#queue">Care queue <small>طابور الرعاية</small></a>
-      <a href="#safety">Safety engine <small>محرك السلامة</small></a>
-      <a href="#research">Research <small>البحث</small></a>
-      <a href="#food">Food data <small>بيانات الغذاء</small></a>
-      <a href="#governance">Governance <small>الحوكمة</small></a>
+      <a href="#overview">Overview</a>
+      <a href="#bmi">BMI</a>
+      <a href="#queue">Care queue</a>
+      <a href="#safety">Safety rules</a>
+      <a href="#research">Research</a>
+      <a href="#data">Data &amp; privacy</a>
     </nav>
   </div>
 </header>
@@ -372,7 +396,7 @@ const P = {
  "P-0175":{sex:"M",age:61,bmi:39.2,meds:"Metformin 1 g BD · Bisoprolol 5 mg OD",cond:"T2D · hypertension",vals:[["Weight","124.1 kg","today",0],["Weight","121.8 kg","3 days ago",0],["BP","148/92 mmHg","today",0],["HbA1c","7.4 %","Oct 2026",1]],w:[123.4,123.0,122.9,122.6,122.4,122.1,122.0,121.9,121.7,121.9,121.8,124.1]},
  "P-0261":{sex:"M",age:50,bmi:34.6,meds:"Insulin glargine 24 units · Gliclazide MR 60 mg",cond:"T2D",vals:[["HbA1c","8.2 %","Nov 2026",1],["Fasting glucose","7.9 mmol/L","self-test",0]],w:[106.0,106.1,105.9,106.2,106.0,105.8,105.9,106.1,105.7,105.8,105.6,105.7]},
  "P-0310":{sex:"F",age:36,bmi:31.2,meds:"Multivitamin · Vitamin B12",cond:"Sleeve gastrectomy, Mar 2026",vals:[["Weight","82.3 kg","today",0],["Surgery","8 months ago","hospital letter",1]],w:[86.9,86.4,86.0,85.5,85.1,84.6,84.2,83.8,83.4,83.0,82.6,82.3]},
- "P-0147":{sex:"F",age:38,bmi:36.0,meds:"Metformin 500 mg BD",cond:"Prediabetes",vals:[["Weight","97.2 kg","Thursday weigh-in",0],["HbA1c","6.2 %","Sep 2026",1],["BP","128/82 mmHg","clinic",1]],w:[101.4,101.0,100.6,100.3,99.8,99.4,99.1,98.7,98.4,98.0,97.6,97.2]},
+ "P-0147":{sex:"F",age:38,bmi:35.7,meds:"Metformin 500 mg BD",cond:"Prediabetes",vals:[["Weight","97.2 kg","Thursday weigh-in",0],["HbA1c","6.2 %","Sep 2026",1],["BP","128/82 mmHg","clinic",1]],w:[101.4,101.0,100.6,100.3,99.8,99.4,99.1,98.7,98.4,98.0,97.6,97.2]},
  "P-0122":{sex:"M",age:44,bmi:32.7,meds:"Metformin XR 1 g OD",cond:"T2D",vals:[["HbA1c","7.1 %","Jul 2026",1],["Med logs","0 of 5 days","app events",0]],w:[99.0,98.8,98.9,98.6,98.7,98.5,98.6,98.4,98.5,98.6,98.4,98.5]},
  "P-0099":{sex:"F",age:29,bmi:30.8,meds:"None",cond:"Lactose intolerance",vals:[["Weight","81.4 kg","weigh-in",0]],w:[83.0,82.9,82.7,82.6,82.4,82.3,82.1,82.0,81.8,81.7,81.5,81.4]},
 };
@@ -451,6 +475,41 @@ const COHORT = (function(){
     ret12: rows.filter(r => r.drop===null).length/N,
     sus: rows.reduce((a,r)=>a+r.sus,0)/N, weekly };
 })();
+
+/* ---------- BMI (pure) ---------- */
+const BMI_CATS = [
+  [0,18.5,"Underweight","نقص الوزن","var(--lapis)"],
+  [18.5,25,"Healthy weight","وزن طبيعي","var(--rout)"],
+  [25,30,"Overweight","زيادة الوزن","var(--ochre)"],
+  [30,35,"Obesity class I","سمنة درجة أولى","var(--prio)"],
+  [35,40,"Obesity class II","سمنة درجة ثانية","color-mix(in srgb, var(--emer) 70%, var(--panel))"],
+  [40,999,"Obesity class III","سمنة درجة ثالثة","var(--emer)"]];
+const bmiOf = (w,h) => w / Math.pow(h/100, 2);
+const bmiCat = b => BMI_CATS.find(c => b >= c[0] && b < c[1]) || BMI_CATS[5];
+function bmiScale(b, small){
+  const W = small ? 300 : 600, H = small ? 40 : 66, lo = 15, hi = 45, pad = 10, bar = small ? 10 : 16, by = small ? 18 : 26;
+  const x = v => pad + (Math.min(hi, Math.max(lo, v)) - lo) / (hi - lo) * (W - 2*pad);
+  let s = `<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="BMI ${b.toFixed(1)} on the WHO scale">`;
+  BMI_CATS.forEach(c => { s += `<rect x="${x(Math.max(c[0],lo))}" y="${by}" width="${x(Math.min(c[1],hi)) - x(Math.max(c[0],lo))}" height="${bar}" fill="${c[4]}"/>`; });
+  [18.5,25,30,35,40].forEach(t => { s += `<text x="${x(t)}" y="${by+bar+(small?11:15)}" font-size="${small?9:11}" text-anchor="middle" fill="var(--ink-3)" font-family="IBM Plex Mono, monospace">${t}</text>`; });
+  const mx = x(b);
+  s += `<path d="M${mx-6},${by-9} L${mx+6},${by-9} L${mx},${by-2} Z" fill="var(--ink)"/><line x1="${mx}" x2="${mx}" y1="${by-2}" y2="${by+bar}" stroke="var(--ink)" stroke-width="2"/>`;
+  if (!small) s += `<text x="${Math.min(W-30, Math.max(30, mx))}" y="${by-13}" font-size="12" font-weight="600" text-anchor="middle" fill="var(--ink)">${b.toFixed(1)}</text>`;
+  return s + "</svg>";
+}
+function bmiTrend(ws, h){
+  const bs = ws.map(w => bmiOf(w, h)), W=360,H=130,pl=34,pr=12,pt=12,pb=22;
+  const mn = Math.floor(Math.min(...bs, 30) - 0.5), mx = Math.ceil(Math.max(...bs) + 0.5);
+  const x=i=>pl+i*(W-pl-pr)/(bs.length-1), y=v=>pt+(mx-v)*(H-pt-pb)/(mx-mn);
+  let s = `<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="BMI trend over 12 weeks">`;
+  for (let v = mn; v <= mx; v += Math.max(1, Math.round((mx-mn)/4))) s += `<line x1="${pl}" x2="${W-pr}" y1="${y(v)}" y2="${y(v)}" stroke="var(--rule)"/><text x="${pl-6}" y="${y(v)+3.5}" font-size="10" text-anchor="end" fill="var(--ink-3)">${v}</text>`;
+  if (mn <= 30 && mx >= 30) s += `<line x1="${pl}" x2="${W-pr}" y1="${y(30)}" y2="${y(30)}" stroke="var(--ochre)" stroke-dasharray="4 3"/><text x="${W-pr}" y="${y(30)-4}" font-size="10" text-anchor="end" fill="var(--ochre)">obesity threshold 30</text>`;
+  s += `<polyline points="${bs.map((v,i)=>x(i)+","+y(v)).join(" ")}" fill="none" stroke="var(--lapis)" stroke-width="2"/>`;
+  const l = bs.length-1;
+  s += `<circle cx="${x(l)}" cy="${y(bs[l])}" r="3.5" fill="var(--lapis)"/><text x="${x(l)-6}" y="${y(bs[l])-8}" font-size="11" text-anchor="end" font-weight="600" fill="var(--ink)">${bs[l].toFixed(1)}</text>`;
+  s += `<text x="${pl}" y="${H-5}" font-size="10" fill="var(--ink-3)">wk 1 · ${bs[0].toFixed(1)}</text><text x="${W-pr}" y="${H-5}" font-size="10" text-anchor="end" fill="var(--ink-3)">this week</text>`;
+  return s + "</svg>";
+}
 
 /* ---------- calorie gate (pure) ---------- */
 function calorieGate(x){
@@ -541,7 +600,7 @@ const tickSVG = `<svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="tr
 /* ---------- views ---------- */
 function phoneHTML(){
   const after = !inWindow(now());
-  const t = now(), eaten = 1120, target = 1650;
+  const t = now(), eaten = 1120, target = 1650, pb = bmiOf(97.2,165), g5 = 101.4*0.95;
   const tasks = [
     ["t1","تسجيل الفطور",5],["t2","مشي ١٠ دقائق بعد العشاء",10],["t3","درس: قياس الحصة بكف اليد",10],["t4","تسجيل جرعة الميتفورمين",5]];
   const nextDay = DAYS_AR[new Date(nextOpen(t)).getUTCDay()];
@@ -551,9 +610,13 @@ function phoneHTML(){
     <div class="ph-hi"><h3>${mins(t)<12*60?"صباح الخير":"مساء الخير"}، زهراء</h3><p>المشاركة P-0147 · ${DAYS_AR[new Date(t).getUTCDay()]} · بيانات تجريبية</p></div>
     <div class="gate-ok"><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M9 1l7 3v5c0 4-3 7-7 8-4-1-7-4-7-8V4z" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M5.5 9l2.3 2.3L12.5 6.5" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>
       <span>هدفك اليومي ${AR("1,650")} سعرة · اجتزتِ فحص السلامة</span></div>
+    <div class="ph-card ph-bmi"><h4>مؤشر كتلة الجسم <span>${AR("97.2")} كغم · ${AR(165)} سم</span></h4>
+      <div style="display:flex;align-items:baseline;gap:10px"><span class="val num">${AR(pb.toFixed(1))}</span><span style="font-size:12.5px;font-weight:600">${bmiCat(pb)[3]}</span></div>
+      <div dir="ltr">${bmiScale(pb, true)}</div>
+      <div style="font-size:12px">هدفك الأول: خسارة ${AR(5)}٪ من وزن البداية (${AR(g5.toFixed(1))} كغم). باقي ${AR((97.2-g5).toFixed(1))} كغم.</div>
+      <div class="goal"><i style="width:${Math.min(100,(101.4-97.2)/(101.4-g5)*100).toFixed(0)}%"></i></div></div>
     <div class="ph-card"><h4>السعرات <span>${AR(fmt(eaten))} من ${AR(fmt(target))}</span></h4>
       <div class="kbar" role="img" aria-label="1120 of 1650 kcal"><i style="width:${eaten/target*100*0.5}%;background:var(--lapis)"></i><i style="width:${eaten/target*100*0.28}%;background:var(--glaze)"></i><i style="width:${eaten/target*100*0.22}%;background:var(--ochre)"></i></div>
-      <div class="macro"><span><b style="background:var(--lapis)"></b>كربوهيدرات</span><span><b style="background:var(--glaze)"></b>بروتين</span><span><b style="background:var(--ochre)"></b>دهون</span></div>
       <div style="margin-top:8px">
        <div class="meal"><span>الفطور: صمون، بيض مسلوق، خيار</span><span>${AR(390)}</span></div>
        <div class="meal"><span>الغداء: تمن ومرقة باميا (نص ماعون)</span><span>${AR(580)}</span></div>
@@ -562,8 +625,7 @@ function phoneHTML(){
     <div class="ph-card"><h4>الماء <span>${AR(S.water)} من ${AR(8)} أكواب</span></h4>
       <div class="cups">${Array.from({length:8},(_,i)=>`<button class="cup" data-cup="${i}" aria-label="كوب ${i+1}">${cupSVG(i<S.water)}</button>`).join("")}</div></div>
     <div class="ph-card"><h4>مهام اليوم <span>الخطوات ${AR("5,840")} / ${AR("7,000")}</span></h4>
-      ${tasks.map(([k,l,p])=>`<button class="task" data-task="${k}" aria-pressed="${S.tasks[k]}"><span class="tick">${S.tasks[k]?tickSVG:""}</span><span class="tl">${l}</span><span class="pt">+${AR(p)}</span></button>`).join("")}
-      <div class="meal"><span>الوزن الأسبوعي (الخميس): ${AR("97.2")} كغم</span><span>${AR("-0.4")} هذا الأسبوع</span></div></div>
+      ${tasks.map(([k,l,p])=>`<button class="task" data-task="${k}" aria-pressed="${S.tasks[k]}"><span class="tick">${S.tasks[k]?tickSVG:""}</span><span class="tl">${l}</span><span class="pt">+${AR(p)}</span></button>`).join("")}</div>
     <div class="ph-card pts">${star}<div><b class="num">${AR(S.pts)}</b> نقطة · ${AR(6)} أيام متتالية
       <div class="note" style="font-size:11px">النقاط للسلوك الصحي، مو لسرعة نزول الوزن. سقف نقاط التسجيل اليومي ${AR(40)}.</div>
       <div class="toast" id="toast" aria-live="polite"></div></div></div>
@@ -614,28 +676,73 @@ function qRow(q, compact){
 }
 
 function vOverview(){
-  const urgent = QUEUE.filter(q=>!S.done[q.id]).sort((a,b)=>["emer","prio","gate","rout"].indexOf(a.lv)-["emer","prio","gate","rout"].indexOf(b.lv)).slice(0,5);
+  const urgent = QUEUE.filter(q=>!S.done[q.id]).sort((a,b)=>["emer","prio","gate","rout"].indexOf(a.lv)-["emer","prio","gate","rout"].indexOf(b.lv)).slice(0,4);
   return `<div class="view-head"><div><div class="eyebrow">Clinical pharmacist · CP-02 · Baghdad study site</div>
-     <h1>Today at a glance <span class="ar">نظرة اليوم</span></h1>
-     <p>What a participant sees on their phone, next to what the tele-support team must act on. Change the demo clock to watch deadlines and the after-hours boundary shift.</p></div></div>
+     <h1>Today at a glance</h1>
+     <p>The participant's phone on the left; what the care team needs to act on, on the right.</p></div></div>
    <div class="ov">
     <div class="phone-wrap">${phoneHTML()}<p class="note" style="text-align:center;margin-top:8px">Participant app · Arabic interface · tap cups and tasks</p></div>
     <div class="ov-main">
      ${kpis()}
-     <section class="panel"><div class="panel-h"><h2>Needs attention first <span class="ar">الأولوية</span></h2><a href="#queue" class="note">Open full queue →</a></div>${urgent.map(q=>qRow(q,true)).join("")}</section>
+     <section class="panel"><div class="panel-h"><h2>Needs attention first</h2><a href="#queue" class="note">Open full queue →</a></div>${urgent.map(q=>qRow(q,true)).join("")}</section>
+     <section class="panel"><div class="panel-h"><h2>Body mass index · this participant</h2><a href="#bmi" class="note">Open BMI tool →</a></div>
+      <div class="panel-b" style="display:grid;gap:6px">${bmiScale(bmiOf(97.2,165))}
+       <p class="note" style="margin:0">P-0147 · ${bmiCat(bmiOf(97.2,165))[2]} · down from ${bmiOf(101.4,165).toFixed(1)} at baseline. The planned RCT enrols adults with BMI ≥30.</p></div></section>
+    </div>
+   </div>`;
+}
+
+function vBMI(){
+  const pw = P["P-0147"].w;
+  return `<div class="view-head"><div><div class="eyebrow">Obesity assessment · Blueprint §6 · مؤشر كتلة الجسم</div>
+    <h1>Body mass index</h1><p>Enter height and weight to see BMI, the WHO category, a healthy range for that height and the first clinical targets. Add waist circumference for a second risk marker.</p></div></div>
+   <div class="bmi-grid">
+    <section class="panel"><div class="panel-h"><h2>Measurements</h2><span class="ar">القياسات</span></div>
+     <form class="panel-b form" id="bmiF" autocomplete="off">
+      <div class="row2"><label class="fld" for="m-h">Height (cm)<input id="m-h" type="number" min="120" max="220" step="0.5" value="165"></label>
+       <label class="fld" for="m-w">Weight (kg)<input id="m-w" type="number" min="30" max="300" step="0.1" value="97.2"></label></div>
+      <div class="row2"><label class="fld" for="m-sex">Sex<select id="m-sex"><option value="F">Female</option><option value="M">Male</option></select></label>
+       <label class="fld" for="m-age">Age (y)<input id="m-age" type="number" min="18" max="100" value="38"></label></div>
+      <div class="row2"><label class="fld" for="m-waist">Waist (cm, optional)<input id="m-waist" type="number" min="40" max="200" step="0.5" value="104"></label>
+       <label class="fld" for="m-base">Starting weight (kg)<input id="m-base" type="number" min="30" max="300" step="0.1" value="101.4"></label></div>
+      <label class="fld" for="m-src">Measurement source<select id="m-src"><option value="0">Self-reported (home scale)</option><option value="1">Verified by study staff</option></select></label>
+     </form></section>
+    <div class="grid" style="min-width:0">
+     <section class="panel"><div class="panel-b" id="bmiOut"></div></section>
      <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(280px,1fr))">
-      <section class="panel"><div class="panel-h"><h2>Support week</h2><span class="note">Sun–Thu · 09:00–17:00</span></div>
-        <div class="panel-b">${weekStrip()}<p class="note" style="margin:10px 0 0">Teal blocks are staffed hours. The gold marker is the demo clock. Outside the blocks, the app gives automated emergency and referral advice only.</p></div></section>
-      <section class="panel"><div class="panel-h"><h2>Three-level safety pathway</h2></div>
-        <div class="panel-b" style="display:grid;gap:10px;font-size:12.5px">
-         <div><span class="chip c-emer">Level 1 · Emergency</span><div style="margin-top:3px">Advice appears on screen immediately. No staff member needs to be online.</div></div>
-         <div><span class="chip c-prio">Level 2 · Priority</span><div style="margin-top:3px">Severe, non-emergency values. Reviewed within 4 working hours, or by the deadline the rule sets.</div></div>
-         <div><span class="chip c-rout">Level 3 · Routine</span><div style="margin-top:3px">Messages and non-urgent concerns. Reply within 1 working day.</div></div>
-         <div><span class="chip c-gate">Gate</span><div style="margin-top:3px">Calorie target withheld until a professional reviews the case.</div></div>
-        </div></section>
+      <section class="panel"><div class="panel-h"><h2>WHO adult categories</h2><span class="note">kg/m²</span></div><div class="panel-b" style="padding-block:6px" id="bmiCats"></div></section>
+      <section class="panel"><div class="panel-h"><h2>Example trend · P-0147</h2><span class="note">12 weeks</span></div><div class="panel-b">${bmiTrend(pw,165)}</div></section>
      </div>
     </div>
    </div>`;
+}
+function runBMI(){
+  const g = id => document.getElementById(id);
+  const h = +g("m-h").value, w = +g("m-w").value, sex = g("m-sex").value, age = +g("m-age").value, waist = +g("m-waist").value, base = +g("m-base").value || w, ver = g("m-src").value === "1";
+  const o = $("#bmiOut");
+  if (!(h >= 120 && w >= 30)) { o.innerHTML = `<p class="note">Enter a height of at least 120 cm and a weight of at least 30 kg.</p>`; $("#bmiCats").innerHTML = ""; return; }
+  const b = bmiOf(w, h), c = bmiCat(b), m2 = Math.pow(h/100, 2);
+  const lo = 18.5*m2, hi = 24.9*m2, to30 = 29.9*m2, t5 = base*0.95, t10 = base*0.90, lost = base - w, lostPct = lost/base*100;
+  const rct = age >= 18 && age <= 65 && b >= 30;
+  let waistTxt = "Not entered";
+  if (waist > 0) {
+    const [a1, a2] = sex === "M" ? [94, 102] : [80, 88];
+    waistTxt = waist >= a2 ? `<span style="color:var(--emer)">Substantially increased risk</span>` : waist >= a1 ? `<span style="color:var(--prio)">Increased risk</span>` : "Not increased";
+    waistTxt += `<div class="s">${waist} cm · cut-offs ${a1} / ${a2} cm (${sex === "M" ? "men" : "women"})</div>`;
+  }
+  o.innerHTML = `<div class="bmi-big"><b>${b.toFixed(1)}</b><div><div style="font-size:18px;font-weight:600">${c[2]}</div><div lang="ar" style="color:var(--ink-3)">${c[3]}</div></div>
+      <span class="src ${ver?"v":""}" style="margin-inline-start:auto">${ver?"verified":"self-reported"}</span></div>
+    <div style="margin:10px 0 14px">${bmiScale(b)}</div>
+    <div class="facts">
+     <div><div class="k">Healthy weight for ${h} cm</div><div class="v">${lo.toFixed(1)}–${hi.toFixed(1)} kg</div><div class="s">BMI 18.5–24.9</div></div>
+     <div><div class="k">First target · 5% loss</div><div class="v">${t5.toFixed(1)} kg</div><div class="s">${w <= t5 ? `<span style="color:var(--rout);font-weight:600">Reached</span>` : `${(w-t5).toFixed(1)} kg to go`} · from ${base} kg</div></div>
+     <div><div class="k">Next target · 10% loss</div><div class="v">${t10.toFixed(1)} kg</div><div class="s">BMI ${bmiOf(t10,h).toFixed(1)} at that weight</div></div>
+     <div><div class="k">Change since start</div><div class="v">${lost >= 0 ? "−" : "+"}${Math.abs(lost).toFixed(1)} kg</div><div class="s">${Math.abs(lostPct).toFixed(1)}% of starting weight</div></div>
+     <div><div class="k">Below obesity threshold at</div><div class="v">${to30.toFixed(1)} kg</div><div class="s">${b >= 30 ? `${(w-to30).toFixed(1)} kg above BMI 30` : "Already below BMI 30"}</div></div>
+     <div><div class="k">Waist circumference</div><div class="v" style="font-size:15px">${waistTxt}</div></div>
+    </div>
+    <p class="note" style="margin:12px 0 0">${rct ? "Meets the planned RCT's BMI (≥30) and age (18–65) criteria. Other eligibility follows the approved protocol." : "Outside the planned RCT's BMI ≥30 or age 18–65 criteria."} Waist cut-offs follow IDF guidance, which applies European values to Middle Eastern adults until local data exist; the expert panel should confirm them.</p>`;
+  $("#bmiCats").innerHTML = `<table class="cats"><tbody>${BMI_CATS.map(k => `<tr class="${k===c?"on":""}"><td><i style="background:${k[4]}"></i>${k[2]}</td><td lang="ar" dir="rtl" style="color:var(--ink-3)">${k[3]}</td><td class="num" style="text-align:end">${k[0]===0?"&lt; 18.5":k[1]===999?"≥ 40":k[0]+"–"+(k[1]-0.1).toFixed(1)}</td></tr>`).join("")}</tbody></table>`;
 }
 
 function vQueue(){
@@ -644,7 +751,7 @@ function vQueue(){
   const log = S.audit[q.id] || [];
   const F = [["all","All"],["emer","Emergency"],["prio","Priority"],["gate","Gate"],["rout","Routine"]];
   return `<div class="view-head"><div><div class="eyebrow">Asynchronous tele-support · طابور الرعاية</div>
-    <h1>Care queue</h1><p>Sorted by safety level, with each deadline counted in staffed working time (Sun–Thu, 09:00–17:00 Baghdad). Nothing here implies live monitoring.</p></div></div>
+    <h1>Care queue</h1><p>Sorted by safety level. Deadlines count staffed hours only (Sun–Thu, 09:00–17:00 Baghdad).</p></div></div>
    <div class="q-grid">
     <section class="panel">
      <div class="q-filter" role="group" aria-label="Filter by level">${F.map(([k,l])=>`<button data-f="${k}" aria-pressed="${S.filter===k}">${l}</button>`).join("")}</div>
@@ -656,9 +763,8 @@ function vQueue(){
       <div style="font-size:15px;font-weight:600">${esc(q.title)}</div>
       ${q.msg?`<div class="box" lang="ar" dir="rtl" style="font-size:14px">${esc(q.msg)}</div>`:""}
       <dl class="dl"><dt>Rule</dt><dd>${esc(q.rule)}</dd><dt>Target</dt><dd>${ruleText(q)}${s.due?` · <span class="due ${s.cls}">${s.label}</span>`:""}</dd>
-        <dt>Received</dt><dd class="mono" style="font-size:12px">${stamp(s.rec)} Baghdad</dd><dt>Condition</dt><dd>${esc(p.cond)}</dd><dt>Medicines</dt><dd>${esc(p.meds)}</dd></dl>
-      <div class="box ${q.lv==="emer"?"emer":""}"><h3>What the app already did</h3>${esc(q.auto)}</div>
-      <div class="box"><h3>Professional pathway</h3>${esc(q.path)}</div>
+        <dt>BMI</dt><dd>${p.bmi} · ${bmiCat(p.bmi)[2]}</dd><dt>Condition</dt><dd>${esc(p.cond)}</dd><dt>Medicines</dt><dd>${esc(p.meds)}</dd></dl>
+      <div class="box ${q.lv==="emer"?"emer":""}"><h3>App already did</h3>${esc(q.auto)}<h3 style="margin-top:8px">Next step for staff</h3>${esc(q.path)}</div>
       <div><div class="eyebrow" style="margin-bottom:4px">Clinical values · source-labelled</div>
        <table class="vals"><thead><tr><th>Measure</th><th>Value</th><th>When</th><th>Source</th></tr></thead><tbody>
        ${p.vals.map(v=>`<tr><td>${v[0]}</td><td class="num">${v[1]}</td><td>${v[2]}</td><td><span class="src ${v[3]?"v":""}">${v[3]?"verified":"self-reported"}</span></td></tr>`).join("")}</tbody></table></div>
@@ -670,17 +776,18 @@ function vQueue(){
         <button class="btn" data-act="Escalated to physician">Escalate to physician</button>
         <button class="btn" data-act="Referred to dietitian">Refer to dietitian</button>
       </div>
-      <div><div class="eyebrow" style="margin-bottom:2px">Audit trail</div><ul class="audit">
+      <details class="more" style="margin-inline:-16px" ${log.length?"open":""}><summary>Audit trail (${log.length+1})</summary><ul class="audit" style="padding:0 16px 4px">
         <li><time>${hhmm(s.rec)}</time><span>Event received from app · automated actions applied</span></li>
-        ${log.map(l=>`<li><time>${l[0]}</time><span>${esc(l[1])}</span></li>`).join("")}</ul></div>
+        ${log.map(l=>`<li><time>${l[0]}</time><span>${esc(l[1])}</span></li>`).join("")}</ul></details>
      </div>
     </section>
    </div>`;
 }
 
 function vSafety(){
-  return `<div class="view-head"><div><div class="eyebrow">Rules from Blueprint §10.1 and §10.3 · محرك السلامة</div>
-    <h1>Safety engine</h1><p>Try the proposed rules. The engine only gates, prioritises and gives referral advice. It never diagnoses or changes treatment. Every threshold here still needs expert-panel and ethics confirmation.</p></div></div>
+  return `<div class="view-head"><div><div class="eyebrow">Blueprint §10.1 and §10.3 · قواعد السلامة</div>
+    <h1>Safety rules</h1><p>Change any value to test the proposed rules. The app only gates, prioritises and refers; it never diagnoses or changes treatment.</p></div></div>
+   <div class="legend-row"><span class="chip c-emer">Level 1 · emergency advice, instant</span><span class="chip c-prio">Level 2 · priority review</span><span class="chip c-rout">Level 3 · routine, 1 working day</span><span class="chip c-gate">Gate · target withheld</span></div>
    <div class="se">
     <section class="panel"><div class="panel-h"><h2>Calorie-target gate</h2><span class="ar">بوابة السعرات</span></div>
      <form class="panel-b form" id="gateF" autocomplete="off">
@@ -733,7 +840,7 @@ function vResearch(){
   const C = COHORT;
   const ph = [["Phase 1","Blueprint & prototype planning","Modules, safety logic, data events",1],["Phase 2","Expert review","Confirm thresholds, floors, outcome",2],["Phase 3","Low-fidelity prototype","Synthetic data only",0],["Phase 4","Minimum viable app","Core modules + event logging",0],["Phase 5","Usability & pilot","Single-arm · SUS, MAUQ",0],["Phase 6","Randomised trial","1:1 · baseline, 6 and 12 months",0]];
   return `<div class="view-head"><div><div class="eyebrow">Research alignment · Blueprint §11 · البحث</div>
-    <h1>Research cohort</h1><p>This preview shows how the pilot will read once Phase 5 starts. Every participant below is simulated with a fixed seed. Definitions follow the blueprint: an <b>active day</b> has at least one core interaction, and an <b>engaged week</b> has 4 or more active days.</p></div></div>
+    <h1>Research cohort</h1><p>A preview of the pilot read-out, using 36 simulated participants. An <b>active day</b> has at least one core interaction; an <b>engaged week</b> has 4 or more active days.</p></div></div>
    <section class="panel" style="margin-bottom:16px"><div class="phases">${ph.map(x=>`<div class="phz ${x[3]===1?"done":x[3]===2?"now":""}"><b>${x[0]}${x[3]===2?" · now":""}</b><span>${x[1]}</span><p>${x[2]}</p></div>`).join("")}</div></section>
    <div class="ledger" style="margin-bottom:16px">
     <div><div class="k">Mean active days / week</div><div class="v">${C.meanActive.toFixed(1)}<small>of 7</small></div><div class="s">Across enrolled weeks</div></div>
@@ -741,19 +848,18 @@ function vResearch(){
     <div><div class="k">Retention</div><div class="v">${Math.round(C.ret12*100)}<small>% at week 12</small></div><div class="s">${Math.round(C.ret4*100)}% completed week-4 follow-up</div></div>
     <div><div class="k">Usability (SUS)</div><div class="v">${C.sus.toFixed(1)}<small>/ 100</small></div><div class="s">Common benchmark 68 · MAUQ alongside</div></div>
    </div>
-   <div class="rs">
-    <section class="panel"><div class="panel-h"><h2>Adherence weave · active days per participant-week</h2><span class="note">n = ${C.N} · 12 weeks</span></div>
-     <div class="panel-b"><div class="legend" style="margin-bottom:10px"><span><i style="background:color-mix(in srgb,var(--glaze) 20%,var(--panel))"></i>1–2 days</span><span><i style="background:color-mix(in srgb,var(--glaze) 60%,var(--panel))"></i>4–5 days</span><span><i style="background:var(--glaze)"></i>7 days</span><span><i style="border:1px solid var(--ink)"></i>engaged week (≥4)</span><span>— withdrawn</span></div>
-     <div class="scroll-x">${loom()}</div></div></section>
-    <div class="grid">
-     <section class="panel"><div class="panel-h"><h2>Participants by app adherence</h2></div><div class="panel-b">${histo()}<p class="note" style="margin:6px 0 0">${C.over70} of ${C.N} meet the descriptive ≥70% sustained-adherence threshold.</p></div></section>
-     <section class="panel"><div class="panel-h"><h2>Engaged participants by week</h2></div><div class="panel-b">${weeklyLine()}<p class="note" style="margin:6px 0 0">Denominator is everyone enrolled at baseline, so withdrawals pull the line down.</p></div></section>
+   <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(300px,1fr));margin-bottom:16px">
+     <section class="panel"><div class="panel-h"><h2>Participants by app adherence</h2></div><div class="panel-b">${histo()}<p class="note" style="margin:6px 0 0">${C.over70} of ${C.N} meet the ≥70% sustained-adherence threshold.</p></div></section>
+     <section class="panel"><div class="panel-h"><h2>Engaged participants by week</h2></div><div class="panel-b">${weeklyLine()}<p class="note" style="margin:6px 0 0">Withdrawals stay in the denominator.</p></div></section>
      <section class="panel"><div class="panel-h"><h2>Trial endpoints</h2><span class="note">Phase 6</span></div><div class="panel-b" style="display:grid;gap:8px;font-size:12.5px">
-      <div><span class="chip c-gate">Primary</span> Between-group difference in mean change in body weight (kg), baseline to 12 months.</div>
-      <div><span class="chip c-mute">Secondary</span> Weight at 6 months; BMI; waist; proportion with ≥5% weight loss at 6 and 12 months.</div>
+      <div><span class="chip c-gate">Primary</span> Mean change in body weight (kg), baseline to 12 months, between groups.</div>
+      <div><span class="chip c-mute">Secondary</span> Weight at 6 months, BMI, waist, ≥5% weight loss at 6 and 12 months.</div>
       <div><span class="chip c-mute">Clinical</span> BP, HbA1c, lipids, each flagged self-reported or verified.</div>
-      <div><span class="chip c-mute">Adherence</span> Arabic ARMS-12 at baseline, 6 and 12 months, analysed as a continuous score.</div></div></section>
-    </div>
+      <div><span class="chip c-mute">Adherence</span> Arabic ARMS-12 at baseline, 6 and 12 months.</div></div></section>
+   </div>
+   <section class="panel"><details class="more" style="border-top:0"><summary>Show every participant, week by week (${C.N} × 12)</summary>
+     <div class="panel-b" style="padding-top:0"><div class="legend" style="margin-bottom:10px"><span><i style="background:color-mix(in srgb,var(--glaze) 20%,var(--panel))"></i>1–2 days</span><span><i style="background:color-mix(in srgb,var(--glaze) 60%,var(--panel))"></i>4–5 days</span><span><i style="background:var(--glaze)"></i>7 days</span><span><i style="border:1px solid var(--ink)"></i>engaged week (≥4)</span><span>— withdrawn</span></div>
+     <div class="scroll-x">${loom()}</div></div></details></section>
    </div>`;
 }
 
@@ -769,9 +875,9 @@ function vFood(){
     ["Masgouf (grilled carp)","مسگوف","5 · Recipe calc","150 g edible","Pending review",0,"Carp from 3 · USDA, imputed"],
     ["Geymar (clotted cream)","گيمر","4 · Packaged label","1 tbsp","Label pending",0,"Brand and label date to be recorded"],
   ];
-  return `<div class="view-head"><div><div class="eyebrow">Blueprint §11.1 · بيانات الغذاء</div>
-    <h1>Food-composition provenance</h1><p>No single commercial database. Each Iraqi food carries its source tier, version, portion conversion and review status, so every calorie in a participant's log can be traced back.</p></div></div>
-   <div class="gv">
+  return `<div class="view-head"><div><div class="eyebrow">Blueprint §11.1 · food-composition provenance</div>
+    <h1>Data &amp; privacy</h1><p>No single commercial database. Each Iraqi food carries its source tier, version, portion conversion and review status, so every calorie in a participant's log can be traced back.</p></div></div>
+   <div class="gv" style="margin-bottom:28px">
     <section class="panel"><div class="panel-h"><h2>Working food list</h2><span class="note">Values are illustrative until validated</span></div>
      <div class="scroll-x"><table class="tbl"><thead><tr><th>Food</th><th>Source tier</th><th>Portion</th><th>Energy</th><th>Two-person review</th><th>Note</th></tr></thead><tbody>
      ${rows.map(r=>`<tr><td><b>${r[0]}</b><span class="ar" lang="ar">${r[1]}</span></td><td><span class="src">${r[2]}</span></td><td>${r[3]}</td><td class="num">${r[4]}</td>
@@ -799,9 +905,9 @@ function vGov(){
     [["none","—"],["none","—"],["part","de-identified"],["none","—"],["part","de-identified"]],
     [["none","—"],["none","—"],["none","no live data"],["none","—"],["none","—"]],
   ];
-  return `<div class="view-head"><div><div class="eyebrow">Blueprint §10.2 and §10.5 · الحوكمة</div>
-    <h1>Governance & access</h1><p>Least-privilege access with named accounts and audit logs. Prototype work uses synthetic data only. Live data will be hosted in a USM-approved research environment in Malaysia, with the provider still to be confirmed.</p></div></div>
-   <div class="gv">
+  return `<div class="view-head"><div><div class="eyebrow">Blueprint §10.2 and §10.5</div>
+    <h1 style="font-size:20px">Access &amp; security</h1><p>Least-privilege access with named accounts and audit logs. Prototype work uses synthetic data only. Live data will be hosted in a USM-approved research environment in Malaysia, with the provider still to be confirmed.</p></div></div>
+   <div class="gv" style="margin-bottom:8px">
     <section class="panel"><div class="panel-h"><h2>Role-based access</h2><span class="note">MFA for every staff account · no shared logins</span></div>
      <div class="scroll-x"><table class="tbl rbac"><thead><tr><th>Role</th>${cols.map(c=>`<th>${c}</th>`).join("")}</tr></thead><tbody>
       ${roles.map((r,i)=>`<tr><td><b>${r}</b></td>${M[i].map(([k,t])=>`<td class="cell"><span class="lvl l-${k}">${t}</span></td>`).join("")}</tr>`).join("")}
@@ -819,24 +925,22 @@ function vGov(){
       <div><span class="ic">Dt</span><span><b>Dietitian · consult</b><span>Nutrition-specific issues, complex meal plans, food allergy or intolerance.</span></span></div>
       <div><span class="ic">Md</span><span><b>Physician · escalation</b><span>Red flags, diagnostic uncertainty, prescribing decisions, deterioration.</span></span></div>
      </div></section>
-     <section class="panel"><div class="panel-h"><h2>Response targets</h2></div><div class="panel-b" style="padding-top:4px">
-      <div class="ctl"><b>Routine</b><span>1 working day</span></div>
-      <div class="ctl"><b>Priority flag</b><span>4 working hours inside the window</span></div>
-      <div class="ctl"><b>BP &gt;180/120, no symptoms</b><span>Same working day</span></div>
-      <div class="ctl"><b>After hours</b><span>Automated emergency and referral advice stays on. No promise of real-time review. Items wait for the next window.</span></div>
-     </div></section>
+     <section class="panel"><div class="panel-h"><h2>Support week</h2><span class="note">Sun–Thu · 09:00–17:00</span></div>
+      <div class="panel-b">${weekStrip()}<p class="note" style="margin:10px 0 0">Teal blocks are staffed hours; the gold marker is the demo clock. Outside them the app gives automated emergency and referral advice only.</p></div></section>
     </div>
    </div>`;
 }
 
 /* ---------- wiring ---------- */
-const VIEWS = {overview:vOverview, queue:vQueue, safety:vSafety, research:vResearch, food:vFood, governance:vGov};
-function current(){ const h = location.hash.replace("#",""); return VIEWS[h] ? h : "overview"; }
+const VIEWS = {overview:vOverview, bmi:vBMI, queue:vQueue, safety:vSafety, research:vResearch, data:() => vFood() + vGov()};
+const ALIAS = {food:"data", governance:"data"};
+function current(){ let h = location.hash.replace("#",""); h = ALIAS[h] || h; return VIEWS[h] ? h : "overview"; }
 function render(){
   const v = current();
   document.querySelectorAll("nav.tabs a").forEach(a => a.setAttribute("aria-current", a.getAttribute("href")==="#"+v ? "page" : "false"));
   $("#view").innerHTML = VIEWS[v]();
   if (v==="safety") { runGate(); runBP(); runWt(); }
+  if (v==="bmi") runBMI();
 }
 function runGate(){
   const g = id => document.getElementById(id);
@@ -909,7 +1013,8 @@ function award(p){
   setTimeout(()=>{ const t = $("#toast"); if (t) t.textContent = toastMsg; }, 0);
 }
 document.addEventListener("input", e => {
-  if (e.target.closest("#gateF")) runGate();
+  if (e.target.closest("#bmiF")) runBMI();
+  else if (e.target.closest("#gateF")) runGate();
   else if (e.target.closest("#bpF")) runBP();
   else if (e.target.closest("#wtF")) runWt();
 });
