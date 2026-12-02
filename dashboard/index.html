@@ -442,6 +442,16 @@ const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":
 function mulberry32(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;}}
 const store = {get(k){try{return localStorage.getItem(k)}catch(e){return null}}, set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
 
+/* ---------- language (Arabic default, English optional; patient app only) ---------- */
+let LANG = store.get("mz-lang") === "en" ? "en" : "ar";
+const tr = (ar, en) => LANG === "en" ? en : ar;
+const NUM = d => LANG === "en" ? String(d) : AR(d);
+const PORE = {"قطعة":"piece","رغيف":"loaf","كوب مطبوخ":"cup, cooked","صحن":"plate","٥ قطع":"5 pieces","١٥٠ غم":"150 g","سيخ":"skewer","٥ أقراص":"5 pieces","بيضة":"1 egg","كوب":"cup","ملعقة كبيرة":"tbsp","٣ حبات":"3 pieces","استكان":"small glass","حبة":"piece","علبة":"can"};
+const porOf = f => tr(f.por, PORE[f.por] || f.por);
+const fqOf = i => tr(FREQ[i][0], FREQ[i][1]);
+const tmOf = i => tr(TIMES[i][0], TIMES[i][1]);
+const langBtn = () => `<button type="button" class="p-icon langbtn" data-lang lang="${tr("en","ar")}" aria-label="${tr("Switch to English","التبديل إلى العربية")}">${tr("EN","عربي")}</button>`;
+
 /* ---------- Baghdad service-window maths (wall clock stored as UTC) ---------- */
 const CLOCKS = { sun: Date.UTC(2026,10,29,10,40), thu: Date.UTC(2026,11,3,16,20), fri: Date.UTC(2026,11,4,21,5) };
 const WORKDAYS = new Set([0,1,2,3,4]); const OPEN = 9*60, CLOSE = 17*60, DAY = 86400000;
@@ -584,6 +594,7 @@ const ACTS = {
   football:{ar:"كرة قدم",en:"Football",met:7.0}, garden:{ar:"عمل بالحديقة",en:"Gardening",met:3.8}
 };
 const NPAGES = [["home","الرئيسية","Home"],["food","الطعام","Food"],["activity","النشاط","Activity"],["meds","الأدوية","Medicines"]];
+const NTPL_EN = ["Well done! Keep up this level of activity.","Reminder: log your meals today so we can follow up with you.","Please weigh yourself on Thursday morning and log it.","We reviewed your medicines. Please open the Medicines page.","Try a 10-minute walk after each main meal."];
 const NTPL = ["أحسنت! استمر على هذا المستوى من النشاط.","تذكير: سجّل وجباتك اليوم حتى نتابع معك.","يرجى قياس وزنك صباح الخميس وتسجيله.","راجعنا أدويتك. يرجى فتح صفحة الأدوية.","حاول تمشي ١٠ دقائق بعد كل وجبة رئيسية."];
 
 const S = { clock: store.get("mz-clock") || "sun", sel: "q1", filter: "all", done: {}, audit: {},
@@ -607,7 +618,7 @@ const todayFood = () => D.food.filter(x => isToday(x.at));
 const todayActs = () => D.acts.filter(x => isToday(x.at));
 const weekMin = () => sum(D.acts.filter(x => Date.now() - x.at < 7*DAY), x => x.min);
 const unread = page => D.notes.filter(n => !n.read && (!page || n.page === page));
-function sendNote(page, text, feedText, type){ D.notes.unshift({id:nid(), at:Date.now(), page, text, read:false}); logFeed(type || "note", `${feedText} (${NPAGES.find(x=>x[0]===page)[2]} page)`); save(); }
+function sendNote(page, text, feedText, type, en){ D.notes.unshift({id:nid(), at:Date.now(), page, text, en:en||"", read:false}); logFeed(type || "note", `${feedText} (${NPAGES.find(x=>x[0]===page)[2]} page)`); save(); }
 
 function medQueue(m, ago){
   const d = DRUGS[m.k], c = CLS[d.c], id = "m" + m.id;
@@ -633,9 +644,10 @@ function demoGate(){
   const p = D.profile; if (!p) return null;
   const r = calorieGate({sex:p.sex, age:p.age, h:p.h, w:curW(), act:p.act, preg:p.preg, bf:p.bf, ed:p.ed, bar:p.psh.includes("bariatric12"), ins:false, glp:false});
   const [ms, mm] = gateState();
+  const reasonsEn = [p.preg && "pregnancy", p.bf && "breastfeeding", p.ed && "an eating disorder", p.psh.includes("bariatric12") && "bariatric surgery in the last 12 months"].filter(Boolean);
   const reasonsAr = [p.preg && "الحمل", p.bf && "الرضاعة", p.ed && "اضطراب الأكل", p.psh.includes("bariatric12") && "عملية سمنة خلال ١٢ شهر"].filter(Boolean);
   const status = reasonsAr.length || ms === "hold" ? "hold" : (ms === "caution" || r.noDeficit) ? "caution" : "ok";
-  return {status, r, reasonsAr, med: mm, kcal: Math.round((r.lo + r.hi) / 20) * 10};
+  return {status, r, reasonsAr, reasonsEn, med: mm, kcal: Math.round((r.lo + r.hi) / 20) * 10};
 }
 const medsOf = pid => pid === DEMO ? D.meds.map(m => `${DRUGS[m.k].g} ${m.dose} ${FREQ[m.f][1]}`).join(" · ") || "None recorded" : P[pid].meds;
 function rec(pid){
@@ -648,10 +660,10 @@ function rec(pid){
 const normAr = x => String(x).toLowerCase().replace(/[أإآ]/g,"ا").replace(/ة/g,"ه").replace(/ى/g,"ي").replace(/\s+/g," ").trim();
 function sugg(q){
   q = normAr(q);
-  if (!q) return `<p class="sub" style="margin:2px 0 0">مثال: غلوكوفاج، ساكسندا، Lipitor</p>`;
+  if (!q) return `<p class="sub" style="margin:2px 0 0">${tr("مثال: غلوكوفاج، ساكسندا، Lipitor","Example: Glucophage, Saxenda, Lipitor")}</p>`;
   const hits = Object.entries(DRUGS).filter(([k,d]) => [d.b,d.ba,d.g,d.ga].some(v => normAr(v).includes(q))).slice(0,6);
-  if (!hits.length) return `<p class="sub" style="margin:2px 0 0">ما لقينا هذا الاسم. اكتبه برسالة للصيدلاني وهو يضيفه.</p>`;
-  return hits.map(([k,d]) => `<button type="button" data-pick="${k}"><span>${d.ba} · ${d.b}</span><span class="sub">${d.ob ? "دواء سمنة" : CLS[d.c].ar}</span></button>`).join("");
+  if (!hits.length) return `<p class="sub" style="margin:2px 0 0">${tr("ما لقينا هذا الاسم. اكتبه برسالة للصيدلاني وهو يضيفه.","We could not find that name. Message the pharmacist and they will add it.")}</p>`;
+  return hits.map(([k,d]) => `<button type="button" data-pick="${k}"><span>${tr(d.ba + " · " + d.b, d.b)}</span><span class="sub">${d.ob ? tr("دواء سمنة","Anti-obesity medicine") : tr(CLS[d.c].ar, CLS[d.c].en)}</span></button>`).join("");
 }
 if (!CLOCKS[S.clock]) S.clock = "sun";
 const now = () => CLOCKS[S.clock];
@@ -833,60 +845,60 @@ function vPatient(){
   if (D.step < 5 && !S.obStep) S.obStep = D.step;
   const onboarding = !!S.obStep;
   const page = onboarding ? "onboard" : S.pPage;
-  const titles = {onboard:"التسجيل", home:"الرئيسية", food:"الطعام", activity:"النشاط", meds:"الأدوية", notes:"الإشعارات", profile:"حسابي"};
+  const titles = {onboard:tr("التسجيل","Registration"), home:tr("الرئيسية","Home"), food:tr("الطعام","Food"), activity:tr("النشاط","Activity"), meds:tr("الأدوية","Medicines"), notes:tr("الإشعارات","Notifications"), profile:tr("حسابي","My account")};
   const n = unread().length;
   const body = page==="onboard" ? pOnboard() : page==="food" ? pFood() : page==="activity" ? pActivity() : page==="meds" ? pMeds() : page==="notes" ? pNotes() : page==="profile" ? pProfile() : pHome();
-  const nav = [["home","الرئيسية"],["food","الطعام"],["activity","النشاط"],["meds","الأدوية"],["profile","حسابي"]];
-  return `<div class="papp" dir="rtl" lang="ar">
-    <header class="p-top"><span class="p-brand">ميزان</span><span class="p-title">${titles[page]} · حساب تجريبي</span>
-      ${onboarding ? "" : `<button type="button" class="p-icon" data-pgo="notes" aria-label="الإشعارات">${ico("bell")}${n ? `<span class="badge">${AR(n)}</span>` : ""}</button>`}
-      <button type="button" class="p-icon" data-switch>تبديل الدور</button></header>
+  const nav = [["home",tr("الرئيسية","Home")],["food",tr("الطعام","Food")],["activity",tr("النشاط","Activity")],["meds",tr("الأدوية","Medicines")],["profile",tr("حسابي","My account")]];
+  return `<div class="papp" dir="${tr("rtl","ltr")}" lang="${tr("ar","en")}">
+    <header class="p-top"><span class="p-brand">${tr("ميزان","Mizan")}</span><span class="p-title">${titles[page]} · ${tr("حساب تجريبي","Demo account")}</span>
+      ${onboarding ? "" : `<button type="button" class="p-icon" data-pgo="notes" aria-label="${tr("الإشعارات","Notifications")}">${ico("bell")}${n ? `<span class="badge">${AR(n)}</span>` : ""}</button>`}
+      ${langBtn()}<button type="button" class="p-icon" data-switch>${tr("تبديل الدور","Switch role")}</button></header>
     <div class="p-body"><div class="toast" id="toast" aria-live="polite"></div>${body}</div>
-    ${onboarding ? "" : `<nav class="p-nav" aria-label="أقسام التطبيق">${nav.map(([k,l]) => `<button type="button" data-pgo="${k}" class="${page===k?"on":""}">${ico(k)}<span>${l}</span></button>`).join("")}</nav>`}
+    ${onboarding ? "" : `<nav class="p-nav" aria-label="${tr("أقسام التطبيق","App sections")}">${nav.map(([k,l]) => `<button type="button" data-pgo="${k}" class="${page===k?"on":""}">${ico(k)}<span>${l}</span></button>`).join("")}</nav>`}
   </div>`;
 }
 function noteBanner(page){
-  return unread(page).map(n => `<div class="p-note"><div><b>رسالة من فريق الرعاية</b> <small>${hm(n.at)}</small></div><div>${esc(n.text)}</div><div><button type="button" class="ph-btn sm" data-read="${n.id}">تم</button></div></div>`).join("");
+  return unread(page).map(n => `<div class="p-note"><div><b>${tr("رسالة من فريق الرعاية","Message from your care team")}</b> <small>${hm(n.at)}</small></div><div>${esc(LANG==="en" && n.en ? n.en : n.text)}</div><div><button type="button" class="ph-btn sm" data-read="${n.id}">${tr("تم","Done")}</button></div></div>`).join("");
 }
 function pOnboard(){
   const st = S.obStep || 1, p = D.profile || {};
   const head = (t, en) => `<div class="steps">${[1,2,3,4].map(i => `<i class="${i<=st?"on":""}"></i>`).join("")}</div>
-    <h1 class="p-h1">${t}<small>الخطوة ${AR(st)} من ${AR(4)} · ${en}</small></h1>`;
-  const nav = last => `<div class="p-err" id="ob-err" role="alert"></div><div class="ph-row">${st > 1 ? `<button type="button" class="ph-btn ghost" data-ob-back>رجوع</button>` : `<span></span>`}<button type="button" class="ph-btn" data-ob-next>${last ? "إنهاء" : "التالي"}</button></div>`;
+    <h1 class="p-h1">${t}<small>${tr(`الخطوة ${NUM(st)} من ${NUM(4)} · ${en}`, `Step ${st} of 4`)}</small></h1>`;
+  const nav = last => `<div class="p-err" id="ob-err" role="alert"></div><div class="ph-row">${st > 1 ? `<button type="button" class="ph-btn ghost" data-ob-back>${tr("رجوع","Back")}</button>` : `<span></span>`}<button type="button" class="ph-btn" data-ob-next>${last ? tr("إنهاء","Finish") : tr("التالي","Next")}</button></div>`;
   if (st === 1){
     const sex = p.sex || "";
-    return head("أهلاً بك في ميزان", "About you") + `<div class="p-card">
-      <label class="p-lbl">الاسم <small>Name</small><input class="ph-in" id="ob-name" value="${esc(p.name||"")}" autocomplete="off"></label>
-      <div class="p-lbl">الجنس <small>Sex</small><div class="seg" data-seg="sex">${[["F","أنثى"],["M","ذكر"]].map(([v,l]) => `<button type="button" data-v="${v}" aria-pressed="${sex===v}">${l}</button>`).join("")}</div></div>
-      <div class="ph-row"><label class="p-lbl">العمر (سنة)<input class="ph-in" id="ob-age" type="number" inputmode="numeric" min="18" max="100" value="${p.age||""}"></label>
-        <label class="p-lbl">الطول (سم)<input class="ph-in" id="ob-h" type="number" inputmode="decimal" min="120" max="220" value="${p.h||""}"></label></div>
-      <div class="ph-row"><label class="p-lbl">الوزن (كغم)<input class="ph-in" id="ob-w" type="number" inputmode="decimal" step="0.1" min="30" max="300" value="${p.w||""}"></label>
-        <label class="p-lbl">مستوى النشاط<select class="ph-sel" id="ob-act">${ACTLV.map(([v,l]) => `<option value="${v}" ${(p.act||1.375)===v?"selected":""}>${l}</option>`).join("")}</select></label></div>
-      <button type="button" class="ph-btn ghost sm" data-ob-example style="justify-self:start">تعبئة مثال للعرض</button>
-      ${nav()}</div><p class="sub" style="margin:0">حساب تجريبي. البيانات تُحفظ على هذا الجهاز فقط.</p>`;
+    return head(tr("أهلاً بك في ميزان","Welcome to Mizan"), "About you") + `<div class="p-card">
+      <label class="p-lbl">${tr("الاسم <small>Name</small>","Name")}<input class="ph-in" id="ob-name" value="${esc(p.name||"")}" autocomplete="off"></label>
+      <div class="p-lbl">${tr("الجنس <small>Sex</small>","Sex")}<div class="seg" data-seg="sex">${[["F",tr("أنثى","Female")],["M",tr("ذكر","Male")]].map(([v,l]) => `<button type="button" data-v="${v}" aria-pressed="${sex===v}">${l}</button>`).join("")}</div></div>
+      <div class="ph-row"><label class="p-lbl">${tr("العمر (سنة)","Age (years)")}<input class="ph-in" id="ob-age" type="number" inputmode="numeric" min="18" max="100" value="${p.age||""}"></label>
+        <label class="p-lbl">${tr("الطول (سم)","Height (cm)")}<input class="ph-in" id="ob-h" type="number" inputmode="decimal" min="120" max="220" value="${p.h||""}"></label></div>
+      <div class="ph-row"><label class="p-lbl">${tr("الوزن (كغم)","Weight (kg)")}<input class="ph-in" id="ob-w" type="number" inputmode="decimal" step="0.1" min="30" max="300" value="${p.w||""}"></label>
+        <label class="p-lbl">${tr("مستوى النشاط","Activity level")}<select class="ph-sel" id="ob-act">${ACTLV.map(([v,l,le]) => `<option value="${v}" ${(p.act||1.375)===v?"selected":""}>${tr(l,le)}</option>`).join("")}</select></label></div>
+      <button type="button" class="ph-btn ghost sm" data-ob-example style="justify-self:start">${tr("تعبئة مثال للعرض","Fill demo example")}</button>
+      ${nav()}</div><p class="sub" style="margin:0">${tr("حساب تجريبي. البيانات تُحفظ على هذا الجهاز فقط.","Demo account. Data is saved on this device only.")}</p>`;
   }
   if (st === 2){
     const fem = p.sex === "F";
-    return head("تاريخك الصحي", "Health history") + `
-     <div class="p-card"><h3>الأمراض المزمنة <span>Comorbidities</span></h3><div class="checks">${COMORB.filter(c => fem || c[0] !== "pcos").map(([k,a]) => `<label><input type="checkbox" name="cm" value="${k}" ${(p.comorb||[]).includes(k)?"checked":""}>${a}</label>`).join("")}</div></div>
-     <div class="p-card"><h3>التاريخ المرضي السابق <span>Past medical history</span></h3><textarea id="ob-pmh" aria-label="التاريخ المرضي السابق" placeholder="مثال: فقر دم، حساسية من البنسلين، التهاب مفاصل">${esc(p.pmh||"")}</textarea></div>
-     <div class="p-card"><h3>العمليات السابقة <span>Past surgical history</span></h3><div class="checks">${PSH.filter(c => fem || c[0] !== "cs").map(([k,a]) => `<label><input type="checkbox" name="ps" value="${k}" ${(p.psh||[]).includes(k)?"checked":""}>${a}</label>`).join("")}</div>
-       <input class="ph-in" id="ob-psh" aria-label="عمليات أخرى" placeholder="عمليات أخرى (اختياري)" value="${esc(p.pshOther||"")}"></div>
-     <div class="p-card"><h3>أسئلة السلامة <span>Safety screen</span></h3><div class="checks" style="grid-template-columns:1fr">
-       ${fem ? `<label><input type="checkbox" id="ob-preg" ${p.preg?"checked":""}>حامل حالياً</label><label><input type="checkbox" id="ob-bf" ${p.bf?"checked":""}>أرضع حالياً</label>` : ""}
-       <label><input type="checkbox" id="ob-ed" ${p.ed?"checked":""}>عندي أو كان عندي اضطراب أكل (مثل الشره أو فقدان الشهية)</label></div></div>
+    return head(tr("تاريخك الصحي","Your health history"), "Health history") + `
+     <div class="p-card"><h3>${tr("الأمراض المزمنة <span>Comorbidities</span>","Chronic conditions")}</h3><div class="checks">${COMORB.filter(c => fem || c[0] !== "pcos").map(([k,a,e]) => `<label><input type="checkbox" name="cm" value="${k}" ${(p.comorb||[]).includes(k)?"checked":""}>${tr(a,e)}</label>`).join("")}</div></div>
+     <div class="p-card"><h3>${tr("التاريخ المرضي السابق <span>Past medical history</span>","Past medical history")}</h3><textarea id="ob-pmh" aria-label="${tr("التاريخ المرضي السابق","Past medical history")}" placeholder="${tr("مثال: فقر دم، حساسية من البنسلين، التهاب مفاصل","Example: anaemia, penicillin allergy, arthritis")}">${esc(p.pmh||"")}</textarea></div>
+     <div class="p-card"><h3>${tr("العمليات السابقة <span>Past surgical history</span>","Past surgical history")}</h3><div class="checks">${PSH.filter(c => fem || c[0] !== "cs").map(([k,a,e]) => `<label><input type="checkbox" name="ps" value="${k}" ${(p.psh||[]).includes(k)?"checked":""}>${tr(a,e)}</label>`).join("")}</div>
+       <input class="ph-in" id="ob-psh" aria-label="${tr("عمليات أخرى","Other operations")}" placeholder="${tr("عمليات أخرى (اختياري)","Other operations (optional)")}" value="${esc(p.pshOther||"")}"></div>
+     <div class="p-card"><h3>${tr("أسئلة السلامة <span>Safety screen</span>","Safety questions")}</h3><div class="checks" style="grid-template-columns:1fr">
+       ${fem ? `<label><input type="checkbox" id="ob-preg" ${p.preg?"checked":""}>${tr("حامل حالياً","Currently pregnant")}</label><label><input type="checkbox" id="ob-bf" ${p.bf?"checked":""}>${tr("أرضع حالياً","Currently breastfeeding")}</label>` : ""}
+       <label><input type="checkbox" id="ob-ed" ${p.ed?"checked":""}>${tr("عندي أو كان عندي اضطراب أكل (مثل الشره أو فقدان الشهية)","I have or have had an eating disorder (such as bulimia or anorexia)")}</label></div></div>
      <div class="p-card">${nav()}</div>`;
   }
   if (st === 3){
-    return head("أدويتك", "Medicines") + `<p class="sub" style="margin:0">أضف كل الأدوية اللي تاخذها الآن: أدوية السمنة وغيرها. إذا ما تاخذ أدوية اضغط التالي.</p>` + medsBlock() + `<div class="p-card">${nav()}</div>`;
+    return head(tr("أدويتك","Your medicines"), "Medicines") + `<p class="sub" style="margin:0">${tr("أضف كل الأدوية اللي تاخذها الآن: أدوية السمنة وغيرها. إذا ما تاخذ أدوية اضغط التالي.","Add every medicine you take now, including obesity medicines. If you take none, press Next.")}</p>` + medsBlock() + `<div class="p-card">${nav()}</div>`;
   }
   const w = curW(), h = p.h, lo = 18.5*Math.pow(h/100,2), t5 = w*0.95, t10 = w*0.9, mode = D.target ? D.target.mode : "self";
-  return head("وزنك المستهدف", "Target weight") + `<div class="p-card">
-     <div class="trio"><div><b>${AR(w)}</b><span>وزنك الحالي</span></div><div><b>${AR(bmiOf(w,h).toFixed(1))}</b><span>مؤشر كتلة الجسم</span></div><div><b>${AR(lo.toFixed(0))}</b><span>أقل وزن صحي لطولك</span></div></div>
-     <div class="seg" data-seg="tmode">${[["self","أحدده بنفسي"],["sup","يحدده المشرف"]].map(([v,l]) => `<button type="button" data-v="${v}" aria-pressed="${mode===v}">${l}</button>`).join("")}</div>
-     <div id="tm-self" ${mode==="self"?"":"hidden"}><label class="p-lbl">الوزن المستهدف (كغم)<input class="ph-in" id="ob-target" type="number" step="0.1" value="${D.target && D.target.kg ? D.target.kg : t5.toFixed(1)}"></label>
-       <p class="sub" style="margin:6px 0 0">اقتراح للبداية: خسارة ${AR(5)}–${AR(10)}٪ من وزنك، يعني ${AR(t10.toFixed(1))}–${AR(t5.toFixed(1))} كغم. المشرف يراجع الهدف.</p></div>
-     <div id="tm-sup" ${mode==="sup"?"":"hidden"}><p class="sub" style="margin:0">فريق الرعاية يحدد وزنك المستهدف ويوصلك إشعار بالصفحة الرئيسية.</p></div>
+  return head(tr("وزنك المستهدف","Your target weight"), "Target weight") + `<div class="p-card">
+     <div class="trio"><div><b>${NUM(w)}</b><span>${tr("وزنك الحالي","Current weight")}</span></div><div><b>${NUM(bmiOf(w,h).toFixed(1))}</b><span>${tr("مؤشر كتلة الجسم","BMI")}</span></div><div><b>${NUM(lo.toFixed(0))}</b><span>${tr("أقل وزن صحي لطولك","Lowest healthy weight for your height")}</span></div></div>
+     <div class="seg" data-seg="tmode">${[["self",tr("أحدده بنفسي","I set it myself")],["sup",tr("يحدده المشرف","Supervisor sets it")]].map(([v,l]) => `<button type="button" data-v="${v}" aria-pressed="${mode===v}">${l}</button>`).join("")}</div>
+     <div id="tm-self" ${mode==="self"?"":"hidden"}><label class="p-lbl">${tr("الوزن المستهدف (كغم)","Target weight (kg)")}<input class="ph-in" id="ob-target" type="number" step="0.1" value="${D.target && D.target.kg ? D.target.kg : t5.toFixed(1)}"></label>
+       <p class="sub" style="margin:6px 0 0">${tr(`اقتراح للبداية: خسارة ${AR(5)}–${AR(10)}٪ من وزنك، يعني ${AR(t10.toFixed(1))}–${AR(t5.toFixed(1))} كغم. المشرف يراجع الهدف.`, `A suggested start: lose 5–10% of your weight, which is ${t10.toFixed(1)}–${t5.toFixed(1)} kg. The supervisor reviews the target.`)}</p></div>
+     <div id="tm-sup" ${mode==="sup"?"":"hidden"}><p class="sub" style="margin:0">${tr("فريق الرعاية يحدد وزنك المستهدف ويوصلك إشعار بالصفحة الرئيسية.","The care team sets your target weight and sends you a notification on the Home page.")}</p></div>
      ${nav(true)}</div>`;
 }
 function medsBlock(){
@@ -894,30 +906,30 @@ function medsBlock(){
   if (S.draft){
     const d = DRUGS[S.draft], c = CLS[d.c];
     form = `<div style="display:grid;gap:8px">
-      <div style="font-weight:600">${d.ba} · ${d.b} <span class="sub">(${d.ga})</span></div>
-      <div class="chips-row"><span class="pc ${c.gate?"hold":""}">${c.ar}</span>${d.ob ? `<span class="pc">دواء سمنة</span>` : ""}<span class="sub">الصنف يتحدد تلقائياً</span></div>
-      <label class="sub" for="ph-dose">الجرعة</label><select class="ph-sel" id="ph-dose">${d.d.map(x=>`<option value="${x}">${AR(x)}</option>`).join("")}</select>
-      <div class="ph-row"><div><label class="sub" for="ph-freq">كم مرة</label><select class="ph-sel" id="ph-freq">${FREQ.map((f,i)=>`<option value="${i}" ${i===d.f?"selected":""}>${f[0]}</option>`).join("")}</select></div>
-        <div><label class="sub" for="ph-time">الوقت</label><select class="ph-sel" id="ph-time">${TIMES.map((x,i)=>`<option value="${i}" ${i===(d.c==="metformin"?1:0)?"selected":""}>${x[0]}</option>`).join("")}</select></div></div>
-      <label class="sub" for="ph-photo">صورة العلبة أو الوصفة (اختياري)</label><input id="ph-photo" type="file" accept="image/*" style="font-size:11px;max-width:100%">
-      ${c.gate==="hold" ? `<div class="sub" style="color:var(--gate)">لسلامتك، يتوقف هدف السعرات مؤقتاً بعد الإضافة لحين مراجعة الصيدلاني.</div>` : ""}
-      <div class="ph-row"><button type="button" class="ph-btn" data-add-med>إضافة</button><button type="button" class="ph-btn ghost" data-cancel-med>إلغاء</button></div></div>`;
+      <div style="font-weight:600">${tr(d.ba + " · " + d.b, d.b)} <span class="sub">(${tr(d.ga, d.g)})</span></div>
+      <div class="chips-row"><span class="pc ${c.gate?"hold":""}">${tr(c.ar, c.en)}</span>${d.ob ? `<span class="pc">${tr("دواء سمنة","Anti-obesity medicine")}</span>` : ""}<span class="sub">${tr("الصنف يتحدد تلقائياً","The class is set automatically")}</span></div>
+      <label class="sub" for="ph-dose">${tr("الجرعة","Dose")}</label><select class="ph-sel" id="ph-dose">${d.d.map(x=>`<option value="${x}">${NUM(x)}</option>`).join("")}</select>
+      <div class="ph-row"><div><label class="sub" for="ph-freq">${tr("كم مرة","How often")}</label><select class="ph-sel" id="ph-freq">${FREQ.map((f,i)=>`<option value="${i}" ${i===d.f?"selected":""}>${tr(f[0], f[1])}</option>`).join("")}</select></div>
+        <div><label class="sub" for="ph-time">${tr("الوقت","Time")}</label><select class="ph-sel" id="ph-time">${TIMES.map((x,i)=>`<option value="${i}" ${i===(d.c==="metformin"?1:0)?"selected":""}>${tr(x[0], x[1])}</option>`).join("")}</select></div></div>
+      <label class="sub" for="ph-photo">${tr("صورة العلبة أو الوصفة (اختياري)","Photo of the box or prescription (optional)")}</label><input id="ph-photo" type="file" accept="image/*" style="font-size:11px;max-width:100%">
+      ${c.gate==="hold" ? `<div class="sub" style="color:var(--gate)">${tr("لسلامتك، يتوقف هدف السعرات مؤقتاً بعد الإضافة لحين مراجعة الصيدلاني.","For your safety, the calorie target pauses after you add this until the pharmacist reviews it.")}</div>` : ""}
+      <div class="ph-row"><button type="button" class="ph-btn" data-add-med>${tr("إضافة","Add")}</button><button type="button" class="ph-btn ghost" data-cancel-med>${tr("إلغاء","Cancel")}</button></div></div>`;
   } else {
-    form = `<input class="ph-in" id="ph-q" placeholder="ابحث باسم الدواء، عربي أو إنكليزي" autocomplete="off" aria-label="ابحث باسم الدواء"><div class="sugg" id="ph-sugg">${sugg("")}</div>`;
+    form = `<input class="ph-in" id="ph-q" placeholder="${tr("ابحث باسم الدواء، عربي أو إنكليزي","Search by medicine name, Arabic or English")}" autocomplete="off" aria-label="${tr("ابحث باسم الدواء","Search by medicine name")}"><div class="sugg" id="ph-sugg">${sugg("")}</div>`;
   }
   return `${D.meds.map(m => { const d = DRUGS[m.k], c = CLS[d.c]; return `<div class="med">
-      <div class="nm"><span>${d.ba} <span class="sub">${d.b}</span></span><button type="button" class="ph-btn ghost sm" data-del-med="${m.id}">حذف</button></div>
-      <div class="sub">${d.ga} · ${AR(m.dose)} · ${FREQ[m.f][0]} · ${TIMES[m.t][0]}</div>
-      <div class="chips-row"><span class="pc ${c.gate?"hold":""}">${c.ar}</span>${d.ob ? `<span class="pc">دواء سمنة</span>` : ""}<span class="pc ${m.ver?"ok":"wait"}">${m.ver?"مؤكد من الصيدلاني":"بانتظار تأكيد الصيدلاني"}</span></div>
-      <ul>${c.fuAr.map(x=>`<li>${x}</li>`).join("")}</ul></div>`; }).join("")}
-    <div class="p-card"><h3>إضافة دواء <span>Add medicine</span></h3>${form}</div>`;
+      <div class="nm"><span>${tr(d.ba, d.b)} ${LANG==="en" ? "" : `<span class="sub">${d.b}</span>`}</span><button type="button" class="ph-btn ghost sm" data-del-med="${m.id}">${tr("حذف","Delete")}</button></div>
+      <div class="sub">${tr(d.ga, d.g)} · ${NUM(m.dose)} · ${fqOf(m.f)} · ${tmOf(m.t)}</div>
+      <div class="chips-row"><span class="pc ${c.gate?"hold":""}">${tr(c.ar, c.en)}</span>${d.ob ? `<span class="pc">${tr("دواء سمنة","Anti-obesity medicine")}</span>` : ""}<span class="pc ${m.ver?"ok":"wait"}">${m.ver?tr("مؤكد من الصيدلاني","Confirmed by the pharmacist"):tr("بانتظار تأكيد الصيدلاني","Awaiting pharmacist confirmation")}</span></div>
+      <ul>${(LANG==="en" ? c.fu : c.fuAr).map(x=>`<li>${x}</li>`).join("")}</ul></div>`; }).join("")}
+    <div class="p-card"><h3>${tr("إضافة دواء <span>Add medicine</span>","Add a medicine")}</h3>${form}</div>`;
 }
 function gateBanner(g){
-  if (g.status === "ok") return `<div class="gate-ok">${shieldSVG}<span>هدفك اليومي ${AR(fmt(g.kcal))} سعرة · اجتزت فحص السلامة</span></div>`;
+  if (g.status === "ok") return `<div class="gate-ok">${shieldSVG}<span>${tr(`هدفك اليومي ${AR(fmt(g.kcal))} سعرة · اجتزت فحص السلامة`, `Your daily target is ${fmt(g.kcal)} kcal · you passed the safety check`)}</span></div>`;
   let t;
-  if (g.reasonsAr.length) t = `ما نعرض هدف سعرات بسبب: ${g.reasonsAr.join("، ")}. فريق الرعاية يتابع معك.`;
-  else if (g.med) t = g.status === "hold" ? `هدف السعرات موقوف مؤقتاً لحين مراجعة الصيدلاني لدواء ${DRUGS[g.med.k].ba}. خطة النشاط مستمرة.` : `هدفك اليومي بانتظار مراجعة الصيدلاني بسبب دواء ${DRUGS[g.med.k].ba}.`;
-  else t = "هدفك يحتاج مراجعة الصيدلاني قبل عرضه.";
+  if (g.reasonsAr.length) t = tr(`ما نعرض هدف سعرات بسبب: ${g.reasonsAr.join("، ")}. فريق الرعاية يتابع معك.`, `We are not showing a calorie target because of: ${g.reasonsEn.join(", ")}. The care team will follow up with you.`);
+  else if (g.med) t = g.status === "hold" ? tr(`هدف السعرات موقوف مؤقتاً لحين مراجعة الصيدلاني لدواء ${DRUGS[g.med.k].ba}. خطة النشاط مستمرة.`, `Your calorie target is paused until the pharmacist reviews ${DRUGS[g.med.k].b}. Your activity plan continues.`) : tr(`هدفك اليومي بانتظار مراجعة الصيدلاني بسبب دواء ${DRUGS[g.med.k].ba}.`, `Your daily target is waiting for pharmacist review because of ${DRUGS[g.med.k].b}.`);
+  else t = tr("هدفك يحتاج مراجعة الصيدلاني قبل عرضه.","Your target needs pharmacist review before it is shown.");
   return `<div class="gate-ok ${g.status==="hold"?"gate-hold":"gate-caution"}">${shieldSVG}<span>${t}</span></div>`;
 }
 function pHome(){
@@ -925,85 +937,85 @@ function pHome(){
   const tgt = g.status === "ok" ? g.kcal : null, T = D.target, wm = weekMin();
   let tl = "";
   if (T && T.kg){ const pct = Math.max(0, Math.min(100, (p.w - w) / (p.w - T.kg) * 100));
-    tl = `<div class="sub">هدفك ${AR(T.kg)} كغم ${T.setBy==="supervisor"?"(حدده المشرف)":""} · باقي ${AR(Math.max(0, w - T.kg).toFixed(1))} كغم</div><div class="goal"><i style="width:${pct.toFixed(0)}%"></i></div>`; }
-  else if (T && T.status === "pending") tl = `<div class="sub">الوزن المستهدف: بانتظار تحديد المشرف</div>`;
+    tl = `<div class="sub">${tr(`هدفك ${AR(T.kg)} كغم ${T.setBy==="supervisor"?"(حدده المشرف)":""} · باقي ${AR(Math.max(0, w - T.kg).toFixed(1))} كغم`, `Your target ${T.kg} kg ${T.setBy==="supervisor"?"(set by the supervisor)":""} · ${Math.max(0, w - T.kg).toFixed(1)} kg to go`)}</div><div class="goal"><i style="width:${pct.toFixed(0)}%"></i></div>`; }
+  else if (T && T.status === "pending") tl = `<div class="sub">${tr("الوزن المستهدف: بانتظار تحديد المشرف","Target weight: waiting for the supervisor")}</div>`;
   return `${noteBanner("home")}
-   <h1 class="p-h1">مرحباً، ${esc(p.name)}<small>${new Date().toLocaleDateString("ar-IQ",{weekday:"long", day:"numeric", month:"long"})}</small></h1>
+   <h1 class="p-h1">${tr("مرحباً","Hello")}, ${esc(p.name)}<small>${new Date().toLocaleDateString(tr("ar-IQ","en-GB"),{weekday:"long", day:"numeric", month:"long"})}</small></h1>
    ${gateBanner(g)}
-   <div class="p-card"><h3>اليوم <span>Today</span></h3>
-     <div class="trio"><div><b>${AR(fmt(eaten))}</b><span>سعرات أكلتها</span></div><div><b>${AR(fmt(burned))}</b><span>حرقتها بالنشاط</span></div><div><b>${tgt ? AR(fmt(Math.max(0, tgt - eaten))) : "—"}</b><span>المتبقي من هدفك</span></div></div>
+   <div class="p-card"><h3>${tr("اليوم <span>Today</span>","Today")}</h3>
+     <div class="trio"><div><b>${NUM(fmt(eaten))}</b><span>${tr("سعرات أكلتها","Calories eaten")}</span></div><div><b>${NUM(fmt(burned))}</b><span>${tr("حرقتها بالنشاط","Burned by activity")}</span></div><div><b>${tgt ? NUM(fmt(Math.max(0, tgt - eaten))) : "—"}</b><span>${tr("المتبقي من هدفك","Left of your target")}</span></div></div>
      ${tgt ? `<div class="goal"><i style="width:${Math.min(100, eaten/tgt*100).toFixed(0)}%"></i></div>` : ""}
-     <div class="ph-row"><button type="button" class="ph-btn" data-pgo="food">+ أضف وجبة</button><button type="button" class="ph-btn ghost" data-pgo="activity">+ أضف نشاط</button></div></div>
-   <div class="p-card"><h3>الوزن ومؤشر كتلة الجسم <span>${AR(w)} كغم</span></h3>
-     <div style="display:flex;align-items:baseline;gap:10px"><span class="big-num">${AR(b.toFixed(1))}</span><b style="font-size:13px">${bmiCat(b)[3]}</b></div>
+     <div class="ph-row"><button type="button" class="ph-btn" data-pgo="food">${tr("+ أضف وجبة","+ Add meal")}</button><button type="button" class="ph-btn ghost" data-pgo="activity">${tr("+ أضف نشاط","+ Add activity")}</button></div></div>
+   <div class="p-card"><h3>${tr("الوزن ومؤشر كتلة الجسم","Weight and BMI")} <span>${NUM(w)} ${tr("كغم","kg")}</span></h3>
+     <div style="display:flex;align-items:baseline;gap:10px"><span class="big-num">${NUM(b.toFixed(1))}</span><b style="font-size:13px">${tr(bmiCat(b)[3], bmiCat(b)[2])}</b></div>
      <div dir="ltr">${bmiScale(b, true)}</div>${tl}
-     <div class="ph-row"><input class="ph-in" id="p-wt" type="number" step="0.1" placeholder="وزن اليوم (كغم)" aria-label="وزن اليوم"><button type="button" class="ph-btn ghost" data-log-wt>سجّل الوزن</button></div>
+     <div class="ph-row"><input class="ph-in" id="p-wt" type="number" step="0.1" placeholder="${tr("وزن اليوم (كغم)","Today's weight (kg)")}" aria-label="${tr("وزن اليوم","Today's weight")}"><button type="button" class="ph-btn ghost" data-log-wt>${tr("سجّل الوزن","Log weight")}</button></div>
      <div class="p-err" id="wt-err"></div></div>
-   <div class="p-card"><h3>النشاط هذا الأسبوع <span>${AR(wm)} / ${AR(150)} دقيقة</span></h3><div class="goal"><i style="width:${Math.min(100, wm/150*100).toFixed(0)}%"></i></div><p class="sub" style="margin:0">التوصية: ${AR(150)} دقيقة نشاط متوسط بالأسبوع.</p></div>
-   <div class="ph-warn">التطبيق ليس خدمة طوارئ. للأعراض الخطيرة اطلب الإسعاف فوراً ولا تنتظر الرد.</div>`;
+   <div class="p-card"><h3>${tr("النشاط هذا الأسبوع","Activity this week")} <span>${NUM(wm)} / ${NUM(150)} ${tr("دقيقة","min")}</span></h3><div class="goal"><i style="width:${Math.min(100, wm/150*100).toFixed(0)}%"></i></div><p class="sub" style="margin:0">${tr(`التوصية: ${AR(150)} دقيقة نشاط متوسط بالأسبوع.`, "Recommendation: 150 minutes of moderate activity a week.")}</p></div>
+   <div class="ph-warn">${tr("التطبيق ليس خدمة طوارئ. للأعراض الخطيرة اطلب الإسعاف فوراً ولا تنتظر الرد.","This app is not an emergency service. For serious symptoms call an ambulance straight away and do not wait for a reply.")}</div>`;
 }
 function foodList(){
   const q = normAr(S.foodQ);
   const xs = Object.entries(FOODS).filter(([k,f]) => !q || normAr(f.ar).includes(q) || f.en.toLowerCase().includes(q));
-  return xs.map(([k,f]) => `<button type="button" data-food="${k}" aria-pressed="${S.foodPick===k}"><span>${f.ar} <span class="sub">${f.por}</span></span><span class="sub">${AR(f.kcal)} سعرة</span></button>`).join("") || `<p class="sub" style="margin:0">ما لقينا هذا الطعام.</p>`;
+  return xs.map(([k,f]) => `<button type="button" data-food="${k}" aria-pressed="${S.foodPick===k}"><span>${tr(f.ar, f.en)} <span class="sub">${porOf(f)}</span></span><span class="sub">${NUM(f.kcal)} ${tr("سعرة","kcal")}</span></button>`).join("") || `<p class="sub" style="margin:0">${tr("ما لقينا هذا الطعام.","We could not find that food.")}</p>`;
 }
 function pFood(){
   const g = demoGate(), tgt = g.status === "ok" ? g.kcal : null, items = todayFood(), eaten = sum(items, foodK), pk = S.foodPick ? FOODS[S.foodPick] : null;
   return `${noteBanner("food")}
-   <h1 class="p-h1">الطعام<small>Food · حاسبة سعرات بقيم مثال</small></h1>
-   <div class="p-card"><h3>اليوم <span>${tgt ? `${AR(fmt(eaten))} من ${AR(fmt(tgt))} سعرة` : `${AR(fmt(eaten))} سعرة · الهدف بانتظار المراجعة`}</span></h3>${tgt ? `<div class="goal"><i style="width:${Math.min(100, eaten/tgt*100).toFixed(0)}%"></i></div>` : ""}</div>
-   <div class="p-card"><h3>أضف طعام <span>Add food</span></h3>
-     <div class="chips-row">${MEALS.map(([k,a]) => `<button type="button" data-meal="${k}" aria-pressed="${S.meal===k}">${a}</button>`).join("")}</div>
-     <input class="ph-in" id="food-q" placeholder="ابحث: تمن، دولمة، صمون…" value="${esc(S.foodQ)}" autocomplete="off" aria-label="ابحث عن طعام">
+   <h1 class="p-h1">${tr("الطعام","Food")}<small>${tr("Food · حاسبة سعرات بقيم مثال","Calorie calculator with example values")}</small></h1>
+   <div class="p-card"><h3>${tr("اليوم","Today")} <span>${tgt ? tr(`${AR(fmt(eaten))} من ${AR(fmt(tgt))} سعرة`, `${fmt(eaten)} of ${fmt(tgt)} kcal`) : tr(`${AR(fmt(eaten))} سعرة · الهدف بانتظار المراجعة`, `${fmt(eaten)} kcal · target waiting for review`)}</span></h3>${tgt ? `<div class="goal"><i style="width:${Math.min(100, eaten/tgt*100).toFixed(0)}%"></i></div>` : ""}</div>
+   <div class="p-card"><h3>${tr("أضف طعام <span>Add food</span>","Add food")}</h3>
+     <div class="chips-row">${MEALS.map(([k,a,e]) => `<button type="button" data-meal="${k}" aria-pressed="${S.meal===k}">${tr(a,e)}</button>`).join("")}</div>
+     <input class="ph-in" id="food-q" placeholder="${tr("ابحث: تمن، دولمة، صمون…","Search: rice, dolma, samoon…")}" value="${esc(S.foodQ)}" autocomplete="off" aria-label="${tr("ابحث عن طعام","Search for food")}">
      <div class="pick" id="food-list">${foodList()}</div>
-     ${pk ? `<div class="p-card" style="background:var(--sunk)"><div><b>${pk.ar}</b> <span class="sub">${pk.por} · ${AR(pk.kcal)} سعرة للحصة</span></div>
-        <div class="stepper"><button type="button" data-qty="-1" aria-label="أقل">−</button><b style="min-width:64px;text-align:center">${AR(S.qty)} حصة</b><button type="button" data-qty="1" aria-label="أكثر">+</button>
-          <span style="margin-inline-start:auto;font-weight:700">${AR(Math.round(pk.kcal * S.qty))} سعرة</span></div>
-        <button type="button" class="ph-btn" data-add-food>أضف إلى ${MEALS.find(m => m[0]===S.meal)[1]}</button></div>` : ""}
+     ${pk ? `<div class="p-card" style="background:var(--sunk)"><div><b>${tr(pk.ar, pk.en)}</b> <span class="sub">${porOf(pk)} · ${NUM(pk.kcal)} ${tr("سعرة للحصة","kcal per serving")}</span></div>
+        <div class="stepper"><button type="button" data-qty="-1" aria-label="${tr("أقل","Less")}">−</button><b style="min-width:64px;text-align:center">${NUM(S.qty)} ${tr("حصة","serving")}</b><button type="button" data-qty="1" aria-label="${tr("أكثر","More")}">+</button>
+          <span style="margin-inline-start:auto;font-weight:700">${NUM(Math.round(pk.kcal * S.qty))} ${tr("سعرة","kcal")}</span></div>
+        <button type="button" class="ph-btn" data-add-food>${tr("أضف إلى ","Add to ")}${tr(MEALS.find(m => m[0]===S.meal)[1], MEALS.find(m => m[0]===S.meal)[2].toLowerCase())}</button></div>` : ""}
    </div>
-   <div class="p-card"><h3>سجل اليوم <span>Today's log</span></h3>
-     ${items.length ? MEALS.map(([k,a]) => { const xs = items.filter(x => x.meal === k); return xs.length ? `<div><b style="font-size:12.5px">${a} · ${AR(sum(xs, foodK))} سعرة</b>${xs.map(x => `<div class="list-row"><span>${FOODS[x.f].ar} × ${AR(x.qty)}</span><span>${AR(foodK(x))} <button type="button" class="ph-btn ghost sm" data-del-food="${x.id}">حذف</button></span></div>`).join("")}</div>` : ""; }).join("") : `<p class="sub" style="margin:0">ما سجلت أكل اليوم بعد.</p>`}
+   <div class="p-card"><h3>${tr("سجل اليوم <span>Today's log</span>","Today's log")}</h3>
+     ${items.length ? MEALS.map(([k,a,e]) => { const xs = items.filter(x => x.meal === k); return xs.length ? `<div><b style="font-size:12.5px">${tr(a,e)} · ${NUM(sum(xs, foodK))} ${tr("سعرة","kcal")}</b>${xs.map(x => `<div class="list-row"><span>${tr(FOODS[x.f].ar, FOODS[x.f].en)} × ${NUM(x.qty)}</span><span>${NUM(foodK(x))} <button type="button" class="ph-btn ghost sm" data-del-food="${x.id}">${tr("حذف","Delete")}</button></span></div>`).join("")}</div>` : ""; }).join("") : `<p class="sub" style="margin:0">${tr("ما سجلت أكل اليوم بعد.","You have not logged any food today.")}</p>`}
    </div>
-   <p class="sub" style="margin:0">القيم تقديرية للعرض فقط وتحتاج مراجعة أخصائي تغذية.</p>`;
+   <p class="sub" style="margin:0">${tr("القيم تقديرية للعرض فقط وتحتاج مراجعة أخصائي تغذية.","Values are estimates for demonstration only and need a dietitian's review.")}</p>`;
 }
 function pActivity(){
   const w = curW(), items = todayActs(), a = S.actPick ? ACTS[S.actPick] : null, wm = weekMin();
   const k = a ? Math.round(kcalMin(a.met, w) * S.min) : 0;
   return `${noteBanner("activity")}
-   <h1 class="p-h1">النشاط<small>Activity · السعرات تقديرية حسب وزنك (${AR(w)} كغم)</small></h1>
-   <div class="p-card"><h3>هذا الأسبوع <span>${AR(wm)} / ${AR(150)} دقيقة</span></h3><div class="goal"><i style="width:${Math.min(100, wm/150*100).toFixed(0)}%"></i></div></div>
-   <div class="p-card"><h3>أضف نشاط <span>Add activity</span></h3>
-     <div class="pick">${Object.entries(ACTS).map(([key,x]) => `<button type="button" data-apick="${key}" aria-pressed="${S.actPick===key}"><span>${x.ar}</span><span class="sub">≈ ${AR(Math.round(kcalMin(x.met, w) * 10))} سعرة / ${AR(10)} دقائق</span></button>`).join("")}</div>
-     ${a ? `<div class="p-card" style="background:var(--sunk)"><b>${a.ar}</b>
-        <div class="chips-row">${[10,20,30,45,60].map(m => `<button type="button" data-min="${m}" aria-pressed="${S.min===m}">${AR(m)} د</button>`).join("")}</div>
-        <label class="p-lbl">أو اكتب الدقائق<input class="ph-in" id="act-min" type="number" min="1" max="300" value="${S.min}"></label>
-        <div style="font-weight:700" id="act-k">≈ ${AR(k)} سعرة</div>
-        <button type="button" class="ph-btn" data-add-activity>أضف النشاط</button></div>` : ""}
+   <h1 class="p-h1">${tr("النشاط","Activity")}<small>${tr(`Activity · السعرات تقديرية حسب وزنك (${AR(w)} كغم)`, `Calories are estimated from your weight (${w} kg)`)}</small></h1>
+   <div class="p-card"><h3>${tr("هذا الأسبوع","This week")} <span>${NUM(wm)} / ${NUM(150)} ${tr("دقيقة","min")}</span></h3><div class="goal"><i style="width:${Math.min(100, wm/150*100).toFixed(0)}%"></i></div></div>
+   <div class="p-card"><h3>${tr("أضف نشاط <span>Add activity</span>","Add activity")}</h3>
+     <div class="pick">${Object.entries(ACTS).map(([key,x]) => `<button type="button" data-apick="${key}" aria-pressed="${S.actPick===key}"><span>${tr(x.ar, x.en)}</span><span class="sub">≈ ${NUM(Math.round(kcalMin(x.met, w) * 10))} ${tr("سعرة","kcal")} / ${NUM(10)} ${tr("دقائق","min")}</span></button>`).join("")}</div>
+     ${a ? `<div class="p-card" style="background:var(--sunk)"><b>${tr(a.ar, a.en)}</b>
+        <div class="chips-row">${[10,20,30,45,60].map(m => `<button type="button" data-min="${m}" aria-pressed="${S.min===m}">${NUM(m)} ${tr("د","min")}</button>`).join("")}</div>
+        <label class="p-lbl">${tr("أو اكتب الدقائق","Or type the minutes")}<input class="ph-in" id="act-min" type="number" min="1" max="300" value="${S.min}"></label>
+        <div style="font-weight:700" id="act-k">≈ ${NUM(k)} ${tr("سعرة","kcal")}</div>
+        <button type="button" class="ph-btn" data-add-activity>${tr("أضف النشاط","Add activity")}</button></div>` : ""}
    </div>
-   <div class="p-card"><h3>سجل اليوم <span>${AR(sum(items, x => x.min))} دقيقة · ${AR(Math.round(sum(items, x => x.kcal)))} سعرة</span></h3>
-     ${items.length ? items.map(x => `<div class="list-row"><span>${ACTS[x.a].ar} · ${AR(x.min)} دقيقة <span class="sub">${hm(x.at)}</span></span><span>${AR(Math.round(x.kcal))} <button type="button" class="ph-btn ghost sm" data-del-act="${x.id}">حذف</button></span></div>`).join("") : `<p class="sub" style="margin:0">ما سجلت نشاط اليوم بعد.</p>`}</div>
-   <p class="sub" style="margin:0">الحساب لكل دقيقة: MET × ${AR("3.5")} × الوزن ÷ ${AR(200)}. قيم تقديرية.</p>`;
+   <div class="p-card"><h3>${tr("سجل اليوم","Today's log")} <span>${NUM(sum(items, x => x.min))} ${tr("دقيقة","min")} · ${NUM(Math.round(sum(items, x => x.kcal)))} ${tr("سعرة","kcal")}</span></h3>
+     ${items.length ? items.map(x => `<div class="list-row"><span>${tr(ACTS[x.a].ar, ACTS[x.a].en)} · ${NUM(x.min)} ${tr("دقيقة","min")} <span class="sub">${hm(x.at)}</span></span><span>${NUM(Math.round(x.kcal))} <button type="button" class="ph-btn ghost sm" data-del-act="${x.id}">${tr("حذف","Delete")}</button></span></div>`).join("") : `<p class="sub" style="margin:0">${tr("ما سجلت نشاط اليوم بعد.","You have not logged any activity today.")}</p>`}</div>
+   <p class="sub" style="margin:0">${tr(`الحساب لكل دقيقة: MET × ${AR("3.5")} × الوزن ÷ ${AR(200)}. قيم تقديرية.`, "Per minute: MET × 3.5 × weight ÷ 200. Estimated values.")}</p>`;
 }
 function pMeds(){
-  return `${noteBanner("meds")}<h1 class="p-h1">أدويتي<small>Medicines · الصيدلاني يراجعها ويأكدها</small></h1>${medsBlock()}<div class="ph-warn">لا تغيّر جرعة أي دواء أو توقفه بدون استشارة طبيبك.</div>`;
+  return `${noteBanner("meds")}<h1 class="p-h1">${tr("أدويتي","My medicines")}<small>${tr("Medicines · الصيدلاني يراجعها ويأكدها","The pharmacist reviews and confirms them")}</small></h1>${medsBlock()}<div class="ph-warn">${tr("لا تغيّر جرعة أي دواء أو توقفه بدون استشارة طبيبك.","Do not change the dose of any medicine or stop it without asking your doctor.")}</div>`;
 }
 function pNotes(){
-  return `<h1 class="p-h1">الإشعارات<small>Messages from your care team</small></h1>
-   ${D.notes.length ? D.notes.map(n => `<div class="p-card" style="${n.read ? "" : "border-color:var(--lapis)"}"><div class="sub">${hm(n.at)} · ${new Date(n.at).toLocaleDateString("ar-IQ")} · صفحة ${NPAGES.find(x => x[0]===n.page)[1]}</div><div>${esc(n.text)}</div>${n.read ? `<span class="pc ok" style="justify-self:start">مقروءة</span>` : `<button type="button" class="ph-btn sm" style="justify-self:start" data-read="${n.id}">تم القراءة</button>`}</div>`).join("") : `<div class="p-card"><p class="sub" style="margin:0">ما وصلتك رسائل بعد. رسائل فريق الرعاية تظهر هنا وبالصفحة المعنية.</p></div>`}`;
+  return `<h1 class="p-h1">${tr("الإشعارات","Notifications")}<small>${tr("Messages from your care team","Messages from your care team")}</small></h1>
+   ${D.notes.length ? D.notes.map(n => `<div class="p-card" style="${n.read ? "" : "border-color:var(--lapis)"}"><div class="sub">${hm(n.at)} · ${new Date(n.at).toLocaleDateString(tr("ar-IQ","en-GB"))} · ${tr("صفحة ","Page: ")}${tr(NPAGES.find(x => x[0]===n.page)[1], NPAGES.find(x => x[0]===n.page)[2])}</div><div>${esc(LANG==="en" && n.en ? n.en : n.text)}</div>${n.read ? `<span class="pc ok" style="justify-self:start">${tr("مقروءة","Read")}</span>` : `<button type="button" class="ph-btn sm" style="justify-self:start" data-read="${n.id}">${tr("تم القراءة","Mark as read")}</button>`}</div>`).join("") : `<div class="p-card"><p class="sub" style="margin:0">${tr("ما وصلتك رسائل بعد. رسائل فريق الرعاية تظهر هنا وبالصفحة المعنية.","No messages yet. Messages from the care team appear here and on the relevant page.")}</p></div>`}`;
 }
 function pProfile(){
   const p = D.profile, T = D.target;
-  const cm = p.comorb.map(k => COMORB.find(c => c[0]===k)[1]);
-  const ps = p.psh.map(k => PSH.find(c => c[0]===k)[1]).concat(p.pshOther ? [p.pshOther] : []);
-  return `<h1 class="p-h1">${esc(p.name)}<small>حسابي · Demo account</small></h1>
-   <div class="p-card"><div class="list-row"><span>الجنس</span><b>${p.sex==="F"?"أنثى":"ذكر"}</b></div><div class="list-row"><span>العمر</span><b>${AR(p.age)}</b></div>
-     <div class="list-row"><span>الطول</span><b>${AR(p.h)} سم</b></div><div class="list-row"><span>وزن البداية</span><b>${AR(p.w)} كغم</b></div>
-     <div class="list-row"><span>الوزن المستهدف</span><b>${T ? (T.status==="pending" ? "بانتظار المشرف" : `${AR(T.kg)} كغم · ${T.setBy==="supervisor" ? "حدده المشرف" : "حددته أنت"}`) : "—"}</b></div></div>
-   <div class="p-card"><h3>الأمراض المزمنة</h3><div class="chips-row">${cm.length ? cm.map(x => `<span class="pc">${x}</span>`).join("") : `<span class="sub">لا يوجد</span>`}</div>
-     <h3>التاريخ المرضي</h3><div class="sub">${esc(p.pmh || "لا يوجد")}</div>
-     <h3>العمليات السابقة</h3><div class="chips-row">${ps.length ? ps.map(x => `<span class="pc">${esc(x)}</span>`).join("") : `<span class="sub">لا يوجد</span>`}</div></div>
-   <div class="ph-row"><button type="button" class="ph-btn ghost" data-edit-profile>تعديل البيانات</button>
-     ${S.confirmReset ? `<button type="button" class="ph-btn" style="background:var(--emer)" data-reset-yes>تأكيد الحذف</button>` : `<button type="button" class="ph-btn ghost" data-reset>حذف الحساب التجريبي</button>`}</div>`;
+  const cm = p.comorb.map(k => tr(COMORB.find(c => c[0]===k)[1], COMORB.find(c => c[0]===k)[2]));
+  const ps = p.psh.map(k => tr(PSH.find(c => c[0]===k)[1], PSH.find(c => c[0]===k)[2])).concat(p.pshOther ? [p.pshOther] : []);
+  return `<h1 class="p-h1">${esc(p.name)}<small>${tr("حسابي · Demo account","Demo account")}</small></h1>
+   <div class="p-card"><div class="list-row"><span>${tr("الجنس","Sex")}</span><b>${p.sex==="F"?tr("أنثى","Female"):tr("ذكر","Male")}</b></div><div class="list-row"><span>${tr("العمر","Age")}</span><b>${NUM(p.age)}</b></div>
+     <div class="list-row"><span>${tr("الطول","Height")}</span><b>${NUM(p.h)} ${tr("سم","cm")}</b></div><div class="list-row"><span>${tr("وزن البداية","Starting weight")}</span><b>${NUM(p.w)} ${tr("كغم","kg")}</b></div>
+     <div class="list-row"><span>${tr("الوزن المستهدف","Target weight")}</span><b>${T ? (T.status==="pending" ? tr("بانتظار المشرف","Waiting for the supervisor") : `${NUM(T.kg)} ${tr("كغم","kg")} · ${T.setBy==="supervisor" ? tr("حدده المشرف","set by the supervisor") : tr("حددته أنت","set by you")}`) : "—"}</b></div></div>
+   <div class="p-card"><h3>${tr("الأمراض المزمنة","Chronic conditions")}</h3><div class="chips-row">${cm.length ? cm.map(x => `<span class="pc">${x}</span>`).join("") : `<span class="sub">${tr("لا يوجد","None")}</span>`}</div>
+     <h3>${tr("التاريخ المرضي","Medical history")}</h3><div class="sub">${esc(p.pmh || tr("لا يوجد","None"))}</div>
+     <h3>${tr("العمليات السابقة","Past operations")}</h3><div class="chips-row">${ps.length ? ps.map(x => `<span class="pc">${esc(x)}</span>`).join("") : `<span class="sub">${tr("لا يوجد","None")}</span>`}</div></div>
+   <div class="ph-row"><button type="button" class="ph-btn ghost" data-edit-profile>${tr("تعديل البيانات","Edit details")}</button>
+     ${S.confirmReset ? `<button type="button" class="ph-btn" style="background:var(--emer)" data-reset-yes>${tr("تأكيد الحذف","Confirm delete")}</button>` : `<button type="button" class="ph-btn ghost" data-reset>${tr("حذف الحساب التجريبي","Delete demo account")}</button>`}</div>`;
 }
 
 function weekStrip(){
@@ -1425,7 +1437,8 @@ function render(){
   main.classList.toggle("p-mode", isP); main.classList.toggle("wrap", !isP);
   const nav = $("nav.tabs"); nav.hidden = !sup; $(".clock").hidden = !sup;
   nav.innerHTML = sup ? ROLES.sup.tabs.map(t => `<a href="#${t}" aria-current="${t===v?"page":"false"}">${TABS[t]}</a>`).join("") : "";
-  $("#who").innerHTML = sup ? `<span>Supervisor · care team</span><button type="button" data-switch>Switch role</button>` : "";
+  $("#who").innerHTML = sup ? `<span>Supervisor · care team</span><button type="button" data-switch>Switch role</button>` : (v === "start" ? `<button type="button" data-lang lang="${tr("en","ar")}" aria-label="${tr("Switch the patient app to English","التبديل إلى العربية")}">${tr("EN","عربي")}</button><span style="opacity:.8">${tr("Patient app language","لغة تطبيق المستخدم")}</span>` : "");
+  document.documentElement.lang = isP ? LANG : "en";
   main.innerHTML = v === "start" ? vStart() : isP ? vPatient() : VIEWS[v]();
   if (v==="safety") { runGate(); runBP(); runWt(); }
   if (v==="bmi") runBMI();
@@ -1483,11 +1496,11 @@ function obNext(){
   const fail = m => { err.textContent = m; };
   if (st === 1){
     const name = (val("ob-name") || "").trim(), sb = $('[data-seg="sex"] [aria-pressed="true"]'), age = +val("ob-age"), h = +val("ob-h"), w = +val("ob-w"), act = +val("ob-act");
-    if (name.length < 2) return fail("اكتب اسمك.");
-    if (!sb) return fail("اختر الجنس.");
-    if (!(age >= 18 && age <= 100)) return fail("العمر لازم يكون بين ١٨ و١٠٠ سنة.");
-    if (!(h >= 120 && h <= 220)) return fail("الطول لازم يكون بين ١٢٠ و٢٢٠ سم.");
-    if (!(w >= 30 && w <= 300)) return fail("الوزن لازم يكون بين ٣٠ و٣٠٠ كغم.");
+    if (name.length < 2) return fail(tr("اكتب اسمك.","Enter your name."));
+    if (!sb) return fail(tr("اختر الجنس.","Choose your sex."));
+    if (!(age >= 18 && age <= 100)) return fail(tr("العمر لازم يكون بين ١٨ و١٠٠ سنة.","Age must be between 18 and 100."));
+    if (!(h >= 120 && h <= 220)) return fail(tr("الطول لازم يكون بين ١٢٠ و٢٢٠ سم.","Height must be between 120 and 220 cm."));
+    if (!(w >= 30 && w <= 300)) return fail(tr("الوزن لازم يكون بين ٣٠ و٣٠٠ كغم.","Weight must be between 30 and 300 kg."));
     const first = !D.profile;
     D.profile = Object.assign(D.profile || {comorb:[], psh:[], pmh:"", pshOther:"", preg:false, bf:false, ed:false, created:Date.now()}, {name, sex:sb.dataset.v, age, h, w:Math.round(w*10)/10, act});
     if (D.profile.sex === "M"){ D.profile.preg = false; D.profile.bf = false; D.profile.comorb = D.profile.comorb.filter(k => k !== "pcos"); D.profile.psh = D.profile.psh.filter(k => k !== "cs"); }
@@ -1505,9 +1518,9 @@ function obNext(){
     const mb = $('[data-seg="tmode"] [aria-pressed="true"]'), mode = mb ? mb.dataset.v : "self", p = D.profile, w = curW();
     if (mode === "self"){
       const kg = Math.round(+val("ob-target") * 10) / 10, lo = 18.5 * Math.pow(p.h/100, 2);
-      if (!(kg > 0)) return fail("اكتب الوزن المستهدف.");
-      if (kg >= w) return fail("الوزن المستهدف لازم يكون أقل من وزنك الحالي.");
-      if (kg < lo) return fail(`هذا أقل من الوزن الصحي لطولك (${AR(lo.toFixed(1))} كغم).`);
+      if (!(kg > 0)) return fail(tr("اكتب الوزن المستهدف.","Enter a target weight."));
+      if (kg >= w) return fail(tr("الوزن المستهدف لازم يكون أقل من وزنك الحالي.","The target must be lower than your current weight."));
+      if (kg < lo) return fail(tr(`هذا أقل من الوزن الصحي لطولك (${AR(lo.toFixed(1))} كغم).`, `This is below the healthy weight for your height (${lo.toFixed(1)} kg).`));
       D.target = {mode, kg, setBy:"patient", at:Date.now(), status:"set"};
       logFeed("target", `Patient set target weight ${kg} kg`);
     } else {
@@ -1518,7 +1531,7 @@ function obNext(){
   if (st >= 4){
     const wasNew = D.step < 5; D.step = 5; S.obStep = 0; S.pPage = "home";
     if (wasNew) logFeed("profile", `${D.profile.name} completed registration`);
-    toastMsg = wasNew ? "تم التسجيل. أهلاً بك في ميزان!" : "تم حفظ التعديلات.";
+    toastMsg = wasNew ? tr("تم التسجيل. أهلاً بك في ميزان!","Registered. Welcome to Mizan!") : tr("تم حفظ التعديلات.","Changes saved.");
   } else { S.obStep = st + 1; if (D.step < 5) D.step = Math.max(D.step, S.obStep); }
   save(); syncQueue(); render(); window.scrollTo(0,0); if (st >= 4) showToast();
 }
@@ -1532,6 +1545,7 @@ document.addEventListener("click", e => {
   if (role){ S.role = role.dataset.role; S.confirmReset = false;
     if (S.role === "sup"){ if (location.hash === "#overview") render(); else location.hash = "overview"; } else { S.pPage = "home"; render(); }
     window.scrollTo(0,0); return; }
+  if (T.closest("[data-lang]")){ LANG = LANG === "en" ? "ar" : "en"; store.set("mz-lang", LANG); render(); return; }
   if (T.closest("[data-switch]")){ S.role = null; S.draft = null; history.replaceState(null, "", location.pathname + location.search); render(); window.scrollTo(0,0); return; }
   /* patient app */
   const pg = T.closest("[data-pgo]"); if (pg){ S.pPage = pg.dataset.pgo; S.confirmReset = false; S.draft = null; render(); window.scrollTo(0,0); return; }
@@ -1548,7 +1562,7 @@ document.addEventListener("click", e => {
   const qt = T.closest("[data-qty]"); if (qt){ S.qty = Math.min(10, Math.max(0.5, S.qty + 0.5 * (+qt.dataset.qty))); render(); return; }
   if (T.closest("[data-add-food]")){ const f = FOODS[S.foodPick], x = {id:nid(), at:Date.now(), f:S.foodPick, qty:S.qty, meal:S.meal};
     D.food.push(x); logFeed("food", `Logged ${f.en} × ${x.qty} for ${MEALS.find(m => m[0]===x.meal)[2].toLowerCase()} (${foodK(x)} kcal)`); save();
-    toastMsg = `أُضيف: ${f.ar} (${AR(foodK(x))} سعرة)`; S.foodPick = null; S.qty = 1; S.foodQ = ""; render(); showToast(); return; }
+    toastMsg = tr(`أُضيف: ${f.ar} (${AR(foodK(x))} سعرة)`, `Added: ${f.en} (${foodK(x)} kcal)`); S.foodPick = null; S.qty = 1; S.foodQ = ""; render(); showToast(); return; }
   const dfd = T.closest("[data-del-food]");
   if (dfd){ const id = +dfd.dataset.delFood, x = D.food.find(y => y.id === id); D.food = D.food.filter(y => y.id !== id); if (x) logFeed("food", `Removed ${FOODS[x.f].en} from the food log`); save(); render(); return; }
   const ap = T.closest("[data-apick]"); if (ap){ S.actPick = ap.dataset.apick; render(); return; }
@@ -1557,13 +1571,13 @@ document.addEventListener("click", e => {
     if (!(m >= 1 && m <= 300)) return;
     const x = {id:nid(), at:Date.now(), a:S.actPick, min:m, kcal:kcalMin(a.met, curW()) * m};
     D.acts.push(x); logFeed("activity", `${a.en} for ${m} min (≈${Math.round(x.kcal)} kcal)`); save();
-    toastMsg = `أحسنت! ${a.ar} ${AR(m)} دقيقة (≈${AR(Math.round(x.kcal))} سعرة)`; S.actPick = null; render(); showToast(); return; }
+    toastMsg = tr(`أحسنت! ${a.ar} ${AR(m)} دقيقة (≈${AR(Math.round(x.kcal))} سعرة)`, `Well done! ${a.en}, ${m} min (≈${Math.round(x.kcal)} kcal)`); S.actPick = null; render(); showToast(); return; }
   const dac = T.closest("[data-del-act]");
   if (dac){ const id = +dac.dataset.delAct, x = D.acts.find(y => y.id === id); D.acts = D.acts.filter(y => y.id !== id); if (x) logFeed("activity", `Removed ${ACTS[x.a].en} from the activity log`); save(); render(); return; }
   if (T.closest("[data-log-wt]")){ const v = +$("#p-wt").value, er = $("#wt-err");
-    if (!(v >= 30 && v <= 300)){ er.textContent = "اكتب وزن بين ٣٠ و٣٠٠ كغم."; return; }
+    if (!(v >= 30 && v <= 300)){ er.textContent = tr("اكتب وزن بين ٣٠ و٣٠٠ كغم.","Enter a weight between 30 and 300 kg."); return; }
     const prev = curW(), kg = Math.round(v * 10) / 10, dlt = kg - prev; D.weights.push({at:Date.now(), kg});
-    logFeed("weight", `Weight ${kg} kg (${dlt >= 0 ? "+" : "−"}${Math.abs(dlt).toFixed(1)} kg)`); save(); toastMsg = "تم تسجيل الوزن."; render(); showToast(); return; }
+    logFeed("weight", `Weight ${kg} kg (${dlt >= 0 ? "+" : "−"}${Math.abs(dlt).toFixed(1)} kg)`); save(); toastMsg = tr("تم تسجيل الوزن.","Weight logged."); render(); showToast(); return; }
   const rd = T.closest("[data-read]"); if (rd){ const n = D.notes.find(x => x.id === +rd.dataset.read); if (n && !n.read){ n.read = true; logFeed("note", "Patient read a notification"); save(); } render(); return; }
   if (T.closest("[data-edit-profile]")){ S.obStep = 1; render(); window.scrollTo(0,0); return; }
   if (T.closest("[data-reset]")){ S.confirmReset = true; render(); return; }
@@ -1575,7 +1589,7 @@ document.addEventListener("click", e => {
     const k = S.draft, d = DRUGS[k], c = CLS[d.c], ph = $("#ph-photo");
     const m = {id:nid(), k, dose:$("#ph-dose").value, f:+$("#ph-freq").value, t:+$("#ph-time").value, ver:false, rel:!c.gate, photo:!!(ph && ph.files && ph.files.length), at:Date.now()};
     D.meds.push(m); logFeed("med", `Entered ${d.b} ${m.dose}, ${FREQ[m.f][1]} (${c.en}${d.ob ? ", anti-obesity" : ""})`); save(); syncQueue(); S.draft = null;
-    toastMsg = c.gate === "hold" ? "أُضيف الدواء. هدف السعرات موقوف لحين مراجعة الصيدلاني." : "أُضيف الدواء وأُرسل للصيدلاني للتأكيد.";
+    toastMsg = c.gate === "hold" ? tr("أُضيف الدواء. هدف السعرات موقوف لحين مراجعة الصيدلاني.","Medicine added. Your calorie target is paused until the pharmacist reviews it.") : tr("أُضيف الدواء وأُرسل للصيدلاني للتأكيد.","Medicine added and sent to the pharmacist for confirmation.");
     render(); showToast(); return; }
   const del = T.closest("[data-del-med]");
   if (del){ const id = +del.dataset.delMed, m = D.meds.find(x => x.id === id);
@@ -1585,19 +1599,19 @@ document.addEventListener("click", e => {
   const ptb = T.closest("[data-pt]"); if (ptb){ S.supSel = ptb.dataset.pt; render(); return; }
   if (T.closest("[data-open-demo]")){ S.supSel = DEMO; location.hash = "patients"; return; }
   const np = T.closest("[data-npage]"); if (np){ S.npage = np.dataset.npage; np.parentElement.querySelectorAll("[data-npage]").forEach(b => b.setAttribute("aria-pressed", b === np)); return; }
-  const tp = T.closest("[data-tpl]"); if (tp){ const ta = $("#note-text"); ta.value = NTPL[+tp.dataset.tpl]; ta.focus(); return; }
+  const tp = T.closest("[data-tpl]"); if (tp){ const ta = $("#note-text"); ta.value = NTPL[+tp.dataset.tpl]; ta.dataset.tpl = tp.dataset.tpl; ta.focus(); return; }
   if (T.closest("[data-send-note]")){ const ta = $("#note-text"), txt = ta.value.trim();
     if (!txt){ ta.focus(); ta.placeholder = "اكتب الرسالة أولاً · write the message first"; return; }
-    sendNote(S.npage, txt, "Supervisor sent a notification"); render(); return; }
+    sendNote(S.npage, txt, "Supervisor sent a notification", undefined, (ta.dataset.tpl !== undefined && NTPL[+ta.dataset.tpl] === txt) ? NTPL_EN[+ta.dataset.tpl] : ""); render(); return; }
   if (T.closest("[data-set-target]")){ const p = D.profile, kg = Math.round(+$("#sup-target").value * 10) / 10, lo = 18.5 * Math.pow(p.h/100, 2), er = $("#tg-err");
     if (!(kg > 0) || kg >= curW()) { er.textContent = "Enter a target below the current weight."; return; }
     if (kg < lo){ er.textContent = `Below the healthy range for this height (${lo.toFixed(1)} kg).`; return; }
     D.target = {mode: D.target ? D.target.mode : "sup", kg, setBy:"supervisor", at:Date.now(), status:"set"};
-    sendNote("home", `حدد فريق الرعاية وزنك المستهدف: ${AR(kg)} كغم.`, `Supervisor set target weight ${kg} kg; patient notified`, "target"); syncQueue(); render(); return; }
+    sendNote("home", `حدد فريق الرعاية وزنك المستهدف: ${AR(kg)} كغم.`, `Supervisor set target weight ${kg} kg; patient notified`, "target", `The care team set your target weight: ${kg} kg.`); syncQueue(); render(); return; }
   const ver = T.closest("[data-verify]");
-  if (ver){ const m = D.meds.find(x => x.id === +ver.dataset.verify); if (m){ m.ver = true; sendNote("meds", `أكد الصيدلاني دواء ${DRUGS[m.k].ba}.`, `Pharmacist verified ${DRUGS[m.k].b}; patient notified`, "med"); syncQueue(); } render(); return; }
+  if (ver){ const m = D.meds.find(x => x.id === +ver.dataset.verify); if (m){ m.ver = true; sendNote("meds", `أكد الصيدلاني دواء ${DRUGS[m.k].ba}.`, `Pharmacist verified ${DRUGS[m.k].b}; patient notified`, "med", `The pharmacist confirmed ${DRUGS[m.k].b}.`); syncQueue(); } render(); return; }
   const rel = T.closest("[data-release]");
-  if (rel){ const m = D.meds.find(x => x.id === +rel.dataset.release); if (m){ m.rel = true; sendNote("home", `انتهت مراجعة الصيدلاني لدواء ${DRUGS[m.k].ba}. تم تفعيل هدف السعرات.`, `Safety review done for ${DRUGS[m.k].b}; calorie target released`, "med"); syncQueue(); } render(); return; }
+  if (rel){ const m = D.meds.find(x => x.id === +rel.dataset.release); if (m){ m.rel = true; sendNote("home", `انتهت مراجعة الصيدلاني لدواء ${DRUGS[m.k].ba}. تم تفعيل هدف السعرات.`, `Safety review done for ${DRUGS[m.k].b}; calorie target released`, "med", `The pharmacist finished reviewing ${DRUGS[m.k].b}. Your calorie target is now active.`); syncQueue(); } render(); return; }
   const qb = T.closest("[data-q]");
   if (qb){ S.sel = qb.dataset.q; if (current() !== "queue") location.hash = "queue"; else render(); return; }
   const f = T.closest("[data-f]"); if (f){ S.filter = f.dataset.f; render(); return; }
@@ -1613,7 +1627,7 @@ document.addEventListener("input", e => {
   if (id === "ph-q"){ $("#ph-sugg").innerHTML = sugg(e.target.value); return; }
   if (id === "food-q"){ S.foodQ = e.target.value; $("#food-list").innerHTML = foodList(); return; }
   if (id === "act-min"){ const m = Math.round(+e.target.value);
-    if (m >= 1 && m <= 300 && S.actPick){ S.min = m; $("#act-k").textContent = "≈ " + AR(Math.round(kcalMin(ACTS[S.actPick].met, curW()) * m)) + " سعرة";
+    if (m >= 1 && m <= 300 && S.actPick){ S.min = m; $("#act-k").textContent = "≈ " + NUM(Math.round(kcalMin(ACTS[S.actPick].met, curW()) * m)) + " " + tr("سعرة","kcal");
       document.querySelectorAll("[data-min]").forEach(b => b.setAttribute("aria-pressed", +b.dataset.min === m)); }
     return; }
   if (e.target.closest("#bmiF")) runBMI();
