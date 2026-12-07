@@ -614,6 +614,7 @@ const ACTS = {
   football:{ar:"كرة قدم",en:"Football",met:7.0}, garden:{ar:"عمل بالحديقة",en:"Gardening",met:3.8}
 };
 const NPAGES = [["home","الرئيسية","Home"],["food","الطعام","Food"],["activity","النشاط","Activity"],["meds","الأدوية","Medicines"]];
+const NTPL_EN = ["Well done! Keep up this level of activity.","Reminder: log your meals today so we can follow up with you.","Please weigh yourself on Thursday morning and log it.","We reviewed your medicines. Please open the Medicines page.","Try a 10-minute walk after each main meal."];
 const NTPL = ["أحسنت! استمر على هذا المستوى من النشاط.","تذكير: سجّل وجباتك اليوم حتى نتابع معك.","يرجى قياس وزنك صباح الخميس وتسجيله.","راجعنا أدويتك. يرجى فتح صفحة الأدوية.","حاول تمشي ١٠ دقائق بعد كل وجبة رئيسية."];
 
 const S = { clock: store.get("mz-clock") || "sun", sel: "q1", filter: "all", done: {}, audit: {},
@@ -621,8 +622,9 @@ const S = { clock: store.get("mz-clock") || "sun", sel: "q1", filter: "all", don
   supSel: "P-DEMO", npage: "home", confirmReset: false };
 const DKEY = "mz-demo-v1", DEMO = "P-DEMO";
 const D0 = () => ({profile:null, step:1, meds:[], nextId:1, target:null, weights:[], food:[], acts:[], notes:[], feed:[], summaries:{}, symptoms:[], doses:[], calGoal:null, settings:{logMode:"summary", remind:true, remindAt:"21:00", lang:"ar"}});
-function loadD(){ try { const x = JSON.parse(store.get(DKEY) || "null"); if (!x || typeof x !== "object") return D0();
+function loadD(){ try { const x = JSON.parse(store.get(DKEY) || "null"); if (!x || typeof x !== "object"){ const d = D0(); if (store.get("mz-lang") === "en") d.settings.lang = "en"; return d; }
   const d = Object.assign(D0(), x); d.settings = Object.assign(D0().settings, x.settings || {});
+  if (!x.settings || !x.settings.lang) d.settings.lang = store.get("mz-lang") === "en" ? "en" : "ar";
   d.food.forEach(f => { if (f.fac === undefined) f.fac = f.qty == null ? 1 : f.qty; if (!f.meal) f.meal = "x"; }); return d; } catch(e){ return D0(); } }
 let D = loadD();
 const save = () => store.set(DKEY, JSON.stringify(D));
@@ -662,7 +664,7 @@ const todayFood = () => D.food.filter(x => isToday(x.at));
 const todayActs = () => D.acts.filter(x => isToday(x.at));
 const weekMin = () => sum(D.acts.filter(x => Date.now() - x.at < 7*DAY), x => x.min);
 const unread = page => D.notes.filter(n => !n.read && (!page || n.page === page));
-function sendNote(page, text, feedText, type){ D.notes.unshift({id:nid(), at:Date.now(), page, text, read:false}); logFeed(type || "note", `${feedText} (${NPAGES.find(x=>x[0]===page)[2]} page)`); save(); }
+function sendNote(page, text, feedText, type, en){ D.notes.unshift({id:nid(), at:Date.now(), page, text, en:en||"", read:false}); logFeed(type || "note", `${feedText} (${NPAGES.find(x=>x[0]===page)[2]} page)`); save(); }
 
 function medQueue(m, ago){
   const d = DRUGS[m.k], c = CLS[d.c], id = "m" + m.id;
@@ -910,7 +912,7 @@ function vPatient(){
   </div>`;
 }
 function noteBanner(page){
-  return unread(page).map(n => `<div class="p-note"><div><b>${L("رسالة من فريق الرعاية","Message from your care team")}</b> <small>${hm(n.at)}</small></div><div dir="auto">${esc(n.text)}</div><div><button type="button" class="ph-btn sm" data-read="${n.id}">${L("تم","Done")}</button></div></div>`).join("");
+  return unread(page).map(n => `<div class="p-note"><div><b>${L("رسالة من فريق الرعاية","Message from your care team")}</b> <small>${hm(n.at)}</small></div><div dir="auto">${esc(lang() === "en" && n.en ? n.en : n.text)}</div><div><button type="button" class="ph-btn sm" data-read="${n.id}">${L("تم","Done")}</button></div></div>`).join("");
 }
 const segBtns = (name, opts, cur) => `<div class="seg" data-seg="${name}">${opts.map(([v,a,e]) => `<button type="button" data-v="${v}" aria-pressed="${cur===v}">${L(a,e)}</button>`).join("")}</div>`;
 function pOnboard(){
@@ -1119,7 +1121,7 @@ function pSymptom(){
 }
 function pNotes(){
   return `<h1 class="p-h1">${L("الإشعارات","Notifications")}<small>${L("رسائل فريق الرعاية","Messages from your care team")}</small></h1>
-   ${D.notes.length ? D.notes.map(n => `<div class="p-card" style="${n.read ? "" : "border-color:var(--lapis)"}"><div class="sub">${hm(n.at)} · ${new Date(n.at).toLocaleDateString(lang()==="en" ? "en-GB" : "ar-IQ")} · ${L("صفحة","page")} ${(z => L(z[1], z[2]))(NPAGES.find(x => x[0]===n.page))}</div><div dir="auto">${esc(n.text)}</div>${n.read ? `<span class="pc ok" style="justify-self:start">${L("مقروءة","Read")}</span>` : `<button type="button" class="ph-btn sm" style="justify-self:start" data-read="${n.id}">${L("تم القراءة","Mark as read")}</button>`}</div>`).join("") : `<div class="p-card"><p class="sub" style="margin:0">${L("ما وصلتك رسائل بعد.","No messages yet.")}</p></div>`}`;
+   ${D.notes.length ? D.notes.map(n => `<div class="p-card" style="${n.read ? "" : "border-color:var(--lapis)"}"><div class="sub">${hm(n.at)} · ${new Date(n.at).toLocaleDateString(lang()==="en" ? "en-GB" : "ar-IQ")} · ${L("صفحة","page")} ${(z => L(z[1], z[2]))(NPAGES.find(x => x[0]===n.page))}</div><div dir="auto">${esc(lang() === "en" && n.en ? n.en : n.text)}</div>${n.read ? `<span class="pc ok" style="justify-self:start">${L("مقروءة","Read")}</span>` : `<button type="button" class="ph-btn sm" style="justify-self:start" data-read="${n.id}">${L("تم القراءة","Mark as read")}</button>`}</div>`).join("") : `<div class="p-card"><p class="sub" style="margin:0">${L("ما وصلتك رسائل بعد.","No messages yet.")}</p></div>`}`;
 }
 function pProfile(){
   const p = D.profile, T = D.target, en = lang() === "en";
@@ -1740,7 +1742,7 @@ document.addEventListener("click", e => {
     window.scrollTo(0,0); return; }
   if (T.closest("[data-switch]")){ S.role = null; S.draft = null; S.noKeep = true; history.replaceState(null, "", location.pathname + location.search); render(); window.scrollTo(0,0); return; }
   /* patient app */
-  if (T.closest("[data-lang]")){ D.settings.lang = lang() === "en" ? "ar" : "en"; save(); render(); return; }
+  if (T.closest("[data-lang]")){ D.settings.lang = lang() === "en" ? "ar" : "en"; store.set("mz-lang", D.settings.lang); save(); render(); return; }
   const pg = T.closest("[data-pgo]"); if (pg){ S.pPage = pg.dataset.pgo; S.confirmReset = false; S.draft = null; S.foodPick = null; S.noKeep = true; render(); window.scrollTo(0,0); return; }
   const sg = T.closest("[data-seg] [data-v]");
   if (sg){ const box = sg.closest("[data-seg]"); box.querySelectorAll("[data-v]").forEach(b => b.setAttribute("aria-pressed", b === sg));
@@ -1815,10 +1817,10 @@ document.addEventListener("click", e => {
   const ptb = T.closest("[data-pt]"); if (ptb){ S.supSel = ptb.dataset.pt; render(); return; }
   if (T.closest("[data-open-demo]")){ S.supSel = DEMO; location.hash = "patients"; return; }
   const np = T.closest("[data-npage]"); if (np){ S.npage = np.dataset.npage; np.parentElement.querySelectorAll("[data-npage]").forEach(b => b.setAttribute("aria-pressed", b === np)); return; }
-  const tp = T.closest("[data-tpl]"); if (tp){ const ta = $("#note-text"); ta.value = NTPL[+tp.dataset.tpl]; ta.focus(); return; }
+  const tp = T.closest("[data-tpl]"); if (tp){ const ta = $("#note-text"); ta.value = NTPL[+tp.dataset.tpl]; ta.dataset.en = NTPL_EN[+tp.dataset.tpl]; ta.focus(); return; }
   if (T.closest("[data-send-note]")){ const ta = $("#note-text"), txt = ta.value.trim();
     if (!txt){ ta.focus(); ta.placeholder = "اكتب الرسالة أولاً · write the message first"; return; }
-    sendNote(S.npage, txt, "Supervisor sent a notification"); render(); return; }
+    sendNote(S.npage, txt, "Supervisor sent a notification", "note", NTPL.includes(txt) ? NTPL_EN[NTPL.indexOf(txt)] : ""); render(); return; }
   if (T.closest("[data-set-target]")){ const p = D.profile, kg = Math.round(+$("#sup-target").value * 10) / 10, lo = 18.5 * Math.pow(p.h/100, 2), er = $("#tg-err"), why = ($("#sup-reason").value || "").trim();
     if (!(kg > 0)) { er.textContent = "Enter a goal weight."; return; }
     if (kg < lo){ er.textContent = `Below the healthy range for this height (${lo.toFixed(1)} kg).`; return; }
