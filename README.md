@@ -15,6 +15,17 @@ Every visit starts with a choice: **Patient (المستخدم)** or **Supervisor
 4. **Activity:** activities with estimated calories for the patient's weight (MET × 3.5 × kg ÷ 200 per minute) and minutes toward 150 per week.
 5. **Medicines, notifications and profile:** messages from the care team appear on the page the supervisor chose and in the notifications list.
 
+### v1.3 review changes (Daily Summary update, 6 December 2026)
+- **Daily summary:** "End-of-day summary" by default, or "Log each meal"; switch any time and meal entries appear in the summary without re-entry. Two prompts ("What did you eat today?" with familiar portions, "How active were you today?" or skip) and "Save summary".
+- **Nutrition results:** calories, protein, total carbohydrates, fiber and total sugars (sugars are part of carbohydrates), added sugars only when known. Unknown portions or foods under review show "Incomplete estimate", never zero.
+- **Neutral colour cues:** green "Within goal" or amber "Above goal" only with a complete log and a supervisor-approved calorie budget; "Below goal" is neutral.
+- **Goals:** BMI is shown at onboarding; participants can continue without a goal or calorie budget. No automatic weight-loss target below BMI 25 (maintenance or care-team review instead). Patient-proposed goals and calorie budgets need supervisor approval.
+- **Weekly weight card** with neutral trend wording and "No entry" rather than "non-adherent"; one evening reminder at a chosen time with an off switch.
+- **Symptom report** at any time to a test queue; optional known iron / vitamin D deficiency with "Unknown".
+- **Medicine doses:** taken, missed or not sure, with optional reasons; missed doses because of side effects go to the pharmacist; no entry is never treated as missed.
+- **Arabic/English switch** in the patient app that keeps unsaved input.
+- **Fixes:** weight-change flag names the interval; severe asymptomatic BP says to contact a professional now; research histogram now matches the ≥70% count; medicine rules list no longer clips on phones; BMI tool separates trial eligibility from the clinical goal.
+
 ### Supervisor
 | View | What it shows |
 |---|---|
