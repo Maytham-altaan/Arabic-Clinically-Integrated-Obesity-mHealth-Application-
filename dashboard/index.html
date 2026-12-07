@@ -605,6 +605,20 @@ const FOODS = {
 const SYMS = [["fatigue","تعب","Fatigue"],["focus","ضعف التركيز","Difficulty concentrating"],["hair","تساقط الشعر","Hair loss"],["dizzy","دوخة","Dizziness"],["nausea","غثيان","Nausea"],["const","إمساك","Constipation"],["other","شي ثاني","Something else"]];
 const REASONS = [["forgot","نسيت","Forgot"],["side","أعراض جانبية","Side effects"],["out","خلص الدواء","Ran out"],["chose","قررت ما آخذها","Chose not to"],["other","سبب آخر","Other"]];
 const DEF = [["yes","نعم","Yes"],["no","لا","No"],["unknown","ما أعرف","Unknown"]];
+const AEFX = [["hair","تساقط الشعر","Hair loss"],["head","صداع","Headache"],["fatigue","تعب أو إرهاق","Tiredness"],["dizzy","دوخة","Dizziness"],["focus","ضعف التركيز","Difficulty concentrating"],["nausea","غثيان","Nausea"],["vomit","تقيؤ","Vomiting"],["diarr","إسهال","Diarrhoea"],["const","إمساك","Constipation"],["abdo","ألم بالبطن","Abdominal pain"],["hypo","تعرّق أو رجفة (هبوط سكر؟)","Sweating or shaking (low sugar?)"],["rash","طفح جلدي أو حكة","Rash or itching"],["appetite","فقدان شهية شديد","Severe loss of appetite"],["hunger","جوع شديد","Strong hunger"],["sleep","اضطراب النوم","Sleep problems"],["mood","تقلب المزاج أو زعل","Low mood or irritability"],["other","شي ثاني","Something else"]];
+const AESEV = [["mild","خفيف","Mild"],["moderate","متوسط","Moderate"],["severe","شديد","Severe"]];
+const AESTART = [["today","اليوم","Today"],["week","هذا الأسبوع","This week"],["older","قبل أكثر من أسبوع","Over a week ago"]];
+const AETAKE = [["yes","مستمر عليه","Still taking it"],["some","آخذه أحياناً","Taking it some days"],["stopped","وقفته","Stopped it"]];
+const LABS = [
+  ["tc","الكوليسترول الكلي","Total cholesterol",["mg/dL","mmol/L"]], ["ldl","الكوليسترول الضار (LDL)","LDL cholesterol",["mg/dL","mmol/L"]],
+  ["hdl","الكوليسترول النافع (HDL)","HDL cholesterol",["mg/dL","mmol/L"]], ["tg","الدهون الثلاثية","Triglycerides",["mg/dL","mmol/L"]],
+  ["vitd","فيتامين د٣ (25-OH)","Vitamin D (25-OH D)",["ng/mL","nmol/L"]], ["iron","الحديد بالدم","Serum iron",["µg/dL","µmol/L"]],
+  ["ferritin","الفيريتين (مخزون الحديد)","Ferritin",["ng/mL","µg/L"]], ["hb","الهيموغلوبين","Haemoglobin",["g/dL","g/L"]],
+  ["hba1c","السكر التراكمي (HbA1c)","HbA1c",["%","mmol/mol"]], ["fbg","السكر الصائم","Fasting glucose",["mg/dL","mmol/L"]],
+  ["b12","فيتامين B12","Vitamin B12",["pg/mL","pmol/L"]], ["tsh","هرمون الغدة الدرقية (TSH)","TSH",["mIU/L"]],
+  ["other","تحليل آخر","Other test",["unit"]]];
+const labOf = k => LABS.find(z => z[0] === k) || LABS[LABS.length-1];
+const BARRIERS = [["time","ما عندي وقت","No time"],["work","دوام أو شفت طويل","Long work shift"],["social","عزيمة أو مناسبة","Social event or feast"],["family","أكل البيت والعائلة","Family meals"],["stress","ضغط نفسي أو زعل","Stress or low mood"],["sleep","نوم قليل","Poor sleep"],["pain","ألم أو تعب","Pain or tiredness"],["hunger","جوع شديد","Strong hunger"],["cost","كلفة الأكل الصحي","Cost of healthy food"],["weather","حر أو جو","Heat or weather"],["sideeff","أعراض من الدواء","Medicine side effects"]];
 /* MET values (approximate, Compendium of Physical Activities) */
 const ACTS = {
   walk:{ar:"مشي عادي",en:"Walking, normal pace",met:3.0}, brisk:{ar:"مشي سريع",en:"Brisk walking",met:4.3},
@@ -619,13 +633,16 @@ const NTPL = ["أحسنت! استمر على هذا المستوى من النش
 
 const S = { clock: store.get("mz-clock") || "sun", sel: "q1", filter: "all", done: {}, audit: {},
   role: null, pPage: "home", obStep: 0, ob: {}, draft: null, foodPick: null, foodQ: "", qty: 1, meal: "b", actPick: null, min: 20,
-  supSel: "P-DEMO", npage: "home", confirmReset: false };
+  supSel: "P-DEMO", npage: "home", confirmReset: false, aeSrc: "unknown" };
 const DKEY = "mz-demo-v1", DEMO = "P-DEMO";
-const D0 = () => ({profile:null, step:1, meds:[], nextId:1, target:null, weights:[], food:[], acts:[], notes:[], feed:[], summaries:{}, symptoms:[], doses:[], calGoal:null, settings:{logMode:"summary", remind:true, remindAt:"21:00", lang:"ar"}});
+const D0 = () => ({profile:null, step:1, meds:[], nextId:1, target:null, weights:[], food:[], acts:[], notes:[], feed:[], summaries:{}, symptoms:[], doses:[], aes:[], labs:[], calGoal:null, settings:{logMode:"summary", remind:true, remindAt:"21:00", lang:"ar"}});
 function loadD(){ try { const x = JSON.parse(store.get(DKEY) || "null"); if (!x || typeof x !== "object"){ const d = D0(); if (store.get("mz-lang") === "en") d.settings.lang = "en"; return d; }
   const d = Object.assign(D0(), x); d.settings = Object.assign(D0().settings, x.settings || {});
   if (!x.settings || !x.settings.lang) d.settings.lang = store.get("mz-lang") === "en" ? "en" : "ar";
-  d.food.forEach(f => { if (f.fac === undefined) f.fac = f.qty == null ? 1 : f.qty; if (!f.meal) f.meal = "x"; }); return d; } catch(e){ return D0(); } }
+  d.food.forEach(f => { if (f.fac === undefined) f.fac = f.qty == null ? 1 : f.qty; if (!f.meal) f.meal = "x"; });
+  (d.symptoms || []).forEach(x => d.aes.push({id:x.id, at:x.at, src:"unknown", fx:x.items, sev:"mild", start:"today", taking:null, text:x.text, ack:x.ack})); d.symptoms = [];
+  d.aes.forEach(a => { if (a.src === undefined) a.src = a.med != null ? "med:" + a.med : "unknown"; }); d.aes.sort((a, b) => b.at - a.at);
+  return d; } catch(e){ return D0(); } }
 let D = loadD();
 const save = () => store.set(DKEY, JSON.stringify(D));
 const lang = () => (D.settings && D.settings.lang) || "ar";
@@ -657,6 +674,11 @@ function portionLabel(x, en){ const f = FOODS[x.f], e = en === undefined ? lang(
   if (x.pi < 0) return e ? "amount unknown" : "ما أعرف الكمية";
   return f.por[x.pi][e ? 1 : 0]; }
 const calGoalActive = () => { const g = demoGate(); return g && g.status === "ok" && D.calGoal ? D.calGoal.kcal : null; };
+function srcName(src, en){ const e = en === undefined ? lang() === "en" : en;
+  if (src === "diet") return e ? "the diet" : "الدايت";
+  if (src && src.startsWith("med:")){ const m = D.meds.find(y => y.id === +src.slice(4)); return m ? (e ? DRUGS[m.k].b : DRUGS[m.k].ba) : (e ? "a removed medicine" : "دواء محذوف"); }
+  return e ? "not sure" : "ما أعرف"; }
+const fxName = (k, en) => { const z = AEFX.find(y => y[0] === k) || AEFX[AEFX.length-1]; return (en === undefined ? lang() === "en" : en) ? z[2] : z[1]; };
 const nowHM = () => { const d = new Date(); return String(d.getHours()).padStart(2,"0") + ":" + String(d.getMinutes()).padStart(2,"0"); };
 const kcalMin = (met, kg) => met * 3.5 * kg / 200;
 const sum = (a, f) => a.reduce((t, x) => t + f(x), 0);
@@ -682,8 +704,12 @@ function syncQueue(){
     auto:"The patient proposed a goal weight. It is not treated as agreed until the care team approves it.", path:"Open the patient in Patients and approve or adjust the goal, recording the reason.", rule:"Goal weight · approval needed", sla:480});
   if (D.target && D.target.status === "pending") QUEUE.push({id:"tg", pid:DEMO, lv:"rout", ago:5, title:`Target weight requested by ${D.profile.name}`,
     auto:"The patient asked the care team to set or review the target weight.", path:"Open the patient in Patients. Suggest a loss target only when BMI is 25 or more; otherwise discuss maintenance.", rule:"Target weight · supervisor to set", sla:480});
-  D.symptoms.forEach(x => { if (!x.ack) QUEUE.push({id:"s"+x.id, pid:DEMO, lv:"rout", ago:5, title:`Symptom report: ${x.items.map(k => SYMS.find(z => z[0]===k)[2].toLowerCase()).join(", ")}`,
-    auto:"Recorded as reported, without assuming a cause. Test queue only (synthetic data).", path:"Before real use, agree who reviews reports, coverage hours and the urgent pathway.", rule:"Symptom report · test queue", sla:480, msg:x.text || ""}); });
+  D.aes.forEach(x => { if (x.ack) return; const sev = x.sev === "severe", isMed = x.src.startsWith("med:");
+    QUEUE.push({id:"a"+x.id, pid:DEMO, lv: sev ? "prio" : "rout", ago:5, title:`${isMed ? "Adverse effect" : "Side effect / symptom"}: ${x.fx.map(k => fxName(k, true).toLowerCase()).join(", ")} (${x.sev}) · suspected: ${srcName(x.src, true)}`,
+      auto: sev ? "Severe: the app told the patient to seek medical care now and not wait for the app." : "Recorded as the patient described it; the suspected source is the patient's view, not a confirmed cause.",
+      path:`Pharmacist to contact the patient and assess. Started: ${AESTART.find(z => z[0]===x.start)[2].toLowerCase()}${x.taking ? "; " + AETAKE.find(z => z[0]===x.taking)[2].toLowerCase() : ""}. No automatic dose or diet change.`, rule:"Side effect · pharmacist review", sla: sev ? 240 : 480, msg:x.text || ""}); });
+  D.labs.forEach(x => { if (!x.ver && !x.ack) QUEUE.push({id:"l"+x.id, pid:DEMO, lv:"rout", ago:5, title:`Lab result entered: ${x.name || labOf(x.test)[2]} ${x.val} ${x.unit}`,
+    auto:"Entered by the patient and labelled self-reported. No automatic interpretation.", path:`Check against the lab report${x.photo ? " (photo attached)" : ""} and verify in Patients. Test date: ${x.date || "not given"}.`, rule:"Lab result · verification", sla:480}); });
   D.doses.forEach(x => { const m = D.meds.find(y => y.id === x.med); if (m && x.status === "missed" && x.reason === "side" && !x.ack) QUEUE.push({id:"d"+x.id, pid:DEMO, lv:"rout", ago:5, title:`Missed ${DRUGS[m.k].b} because of side effects`,
     auto:"The patient recorded a missed dose with side effects as the reason.", path:"Pharmacist to contact the patient. No automatic dose change.", rule:"Medicine log · pharmacist review", sla:480}); });
 }
@@ -708,7 +734,7 @@ function rec(pid){
   const p = D.profile || {sex:"–", age:"–", h:170, w:70, comorb:[]}, w = curW() || p.w, b = bmiOf(w, p.h);
   const ws = D.weights.map(x => x.kg); if (!ws.length) ws.push(p.w); if (ws.length < 2) ws.unshift(ws[0]);
   return {sex:p.sex, age:p.age, bmi:+b.toFixed(1), meds:medsOf(DEMO), cond:(p.comorb||[]).map(k => COMORB.find(c => c[0]===k)[2]).join(", ") || "None reported",
-    vals:[["Weight", w + " kg", "latest", 0], ["BMI", b.toFixed(1), "calculated", 0]], w: ws.slice(-12)};
+    vals:[["Weight", w + " kg", "latest", 0], ["BMI", b.toFixed(1), "calculated", 0], ...D.labs.slice(0,6).map(x => [x.name || labOf(x.test)[2], x.val + " " + x.unit, x.date || "", x.ver ? 1 : 0])], w: ws.slice(-12)};
 }
 const normAr = x => String(x).toLowerCase().replace(/[أإآ]/g,"ا").replace(/ة/g,"ه").replace(/ى/g,"ي").replace(/\s+/g," ").trim();
 function sugg(q){
@@ -898,9 +924,9 @@ const shieldSVG = `<svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="
 function vPatient(){
   if (D.step < 5 && !S.obStep) S.obStep = D.step;
   const onboarding = !!S.obStep, page = onboarding ? "onboard" : S.pPage, en = lang() === "en";
-  const titles = {onboard:L("التسجيل","Registration"), home:L("الرئيسية","Home"), food:L("ملخّص اليوم","Daily summary"), activity:L("النشاط","Activity"), meds:L("الأدوية","Medicines"), notes:L("الإشعارات","Notifications"), profile:L("حسابي","My account"), symptom:L("الإبلاغ عن عرض","Report a symptom")};
+  const titles = {onboard:L("التسجيل","Registration"), home:L("الرئيسية","Home"), food:L("ملخّص اليوم","Daily summary"), activity:L("النشاط","Activity"), meds:L("الأدوية","Medicines"), notes:L("الإشعارات","Notifications"), profile:L("حسابي","My account"), symptom:L("الأعراض والآثار الجانبية","Side effects"), labs:L("تحاليلي","My lab results")};
   const n = unread().length;
-  const body = ({onboard:pOnboard, food:pFood, activity:pActivity, meds:pMeds, notes:pNotes, profile:pProfile, symptom:pSymptom}[page] || pHome)();
+  const body = ({onboard:pOnboard, food:pFood, activity:pActivity, meds:pMeds, notes:pNotes, profile:pProfile, symptom:pSymptom, labs:pLabs}[page] || pHome)();
   const nav = [["home",L("الرئيسية","Home")],["food",L("ملخّص اليوم","Summary")],["activity",L("النشاط","Activity")],["meds",L("الأدوية","Medicines")],["profile",L("حسابي","Account")]];
   return `<div class="papp" dir="${en ? "ltr" : "rtl"}" lang="${en ? "en" : "ar"}">
     <header class="p-top"><span class="logo" style="color:var(--band-ink);display:flex">${ico("scale", 26)}</span><span class="p-brand">${L("ميزان","MIZAN")}</span><span class="p-title">${titles[page]}</span>
@@ -990,9 +1016,12 @@ function medsBlock(withDoses){
       <div class="chips-row"><span class="pc ${c.gate?"hold":""}">${L(c.ar, c.en)}</span>${d.ob ? `<span class="pc">${L("دواء سمنة","weight medicine")}</span>` : ""}<span class="pc ${m.ver?"ok":"wait"}">${m.ver ? L("مؤكد من الصيدلاني","Verified by pharmacist") : L("بانتظار تأكيد الصيدلاني","Awaiting pharmacist check")}</span></div>
       ${withDoses ? `<div class="sub">${L("جرعة اليوم:","Today's dose:")} ${dt ? "" : L("ماكو تسجيل","No entry")}</div>
         <div class="chips-row">${[["taken","أخذتها","Taken"],["missed","فاتتني","Missed"],["unknown","ما أتذكر","Not sure"]].map(([k,a,e]) => `<button type="button" data-dose="${m.id}:${k}" aria-pressed="${!!dt && dt.status===k}">${L(a,e)}</button>`).join("")}</div>
-        ${dt && dt.status === "missed" ? `<div class="sub">${L("السبب (اختياري):","Reason (optional):")}</div><div class="chips-row">${REASONS.map(([k,a,e]) => `<button type="button" data-dreason="${m.id}:${k}" aria-pressed="${dt.reason===k}">${L(a,e)}</button>`).join("")}</div>` : ""}` : `<ul>${(lang()==="en" ? c.fu : c.fuAr).map(x=>`<li>${x}</li>`).join("")}</ul>`}</div>`; }).join("")}
+        ${dt && dt.status === "missed" ? `<div class="sub">${L("السبب (اختياري):","Reason (optional):")}</div><div class="chips-row">${REASONS.map(([k,a,e]) => `<button type="button" data-dreason="${m.id}:${k}" aria-pressed="${dt.reason===k}">${L(a,e)}</button>`).join("")}</div>` : ""}
+        <button type="button" class="ph-btn ghost sm" style="justify-self:start" data-ae-open="med:${m.id}">${L("بلّغ عن أثر جانبي من هذا الدواء","Report a side effect from this medicine")}</button>
+        ${D.aes.filter(x => x.src === "med:" + m.id).slice(0,2).map(x => `<div class="sub">${L("بلاغ","Report")} ${hm(x.at)}: ${x.fx.map(k => fxName(k)).join(L("، ",", "))} · ${(z => L(z[1], z[2]))(AESEV.find(y => y[0]===x.sev))} · ${x.ack ? L("تمت المراجعة","reviewed") : L("أُرسل للصيدلاني","sent to pharmacist")}</div>`).join("")}` : `<ul>${(lang()==="en" ? c.fu : c.fuAr).map(x=>`<li>${x}</li>`).join("")}</ul>`}</div>`; }).join("")}
     <div class="p-card"><h3>${L("إضافة دواء","Add a medicine")}</h3>${form}</div>`;
 }
+
 function goalBanner(g){
   const wrap = (cls, t) => `<div class="gate-ok ${cls}">${shieldSVG}<span>${t}</span></div>`;
   if (g.status === "hold"){
@@ -1030,7 +1059,7 @@ function pHome(){
      <button type="button" class="ph-btn" data-pgo="food">${L("ملخّص اليوم","Daily summary")}</button></div>
    ${weightCard()}
    <div class="p-card"><h3>${L("النشاط هذا الأسبوع","Activity this week")} <span>${N(wm)} / ${N(150)} ${L("دقيقة","min")}</span></h3><div class="goal"><i style="width:${Math.min(100, wm/150*100).toFixed(0)}%"></i></div></div>
-   <button type="button" class="ph-btn ghost" data-pgo="symptom">${L("بلّغ عن عرض","Report a symptom")}</button>
+   <div class="ph-row"><button type="button" class="ph-btn ghost" data-pgo="symptom">${L("أعراض أو آثار جانبية","Side effects")}</button><button type="button" class="ph-btn ghost" data-pgo="labs">${L("تحاليلي","My lab results")}</button></div>
    <div class="ph-warn">${L("التطبيق ليس خدمة طوارئ. للأعراض الخطيرة اطلب الإسعاف فوراً ولا تنتظر الرد.","This app is not an emergency service. For severe symptoms call emergency services now; do not wait for a reply.")}</div>`;
 }
 function foodList(){
@@ -1078,6 +1107,13 @@ function pFood(){
        <div class="ph-row"><select class="ph-sel" id="sum-act" aria-label="${L("النشاط","Activity")}"><option value="">${L("اختر نشاط","Choose an activity")}</option>${Object.keys(ACTS).map(k => `<option value="${k}">${actName(k)}</option>`).join("")}</select>
          <input class="ph-in" id="sum-min" type="number" min="1" max="300" placeholder="${L("دقائق","Minutes")}" aria-label="${L("دقائق","Minutes")}"></div>
        <label class="chk"><input type="checkbox" id="sum-skip">${L("أتجاوز هذا السؤال اليوم","Skip this question today")}</label></div>
+     <div class="p-card"><h3 class="q">${L("أعراض أو آثار جانبية اليوم؟","Any side effects today?")} <span>${L("اختياري","optional")}</span></h3>
+       ${(t => t.length ? t.map(x => `<div class="list-row"><span>${x.fx.map(k => fxName(k)).join(L("، ",", "))}</span><span class="sub">${srcName(x.src)}</span></div>`).join("") : `<p class="sub" style="margin:0">${L("مثل تساقط الشعر، صداع، تعب: من الدايت أو من دواء.","For example hair loss, headache, tiredness: from the diet or a medicine.")}</p>`)(D.aes.filter(x => isToday(x.at)))}
+       <button type="button" class="ph-btn ghost sm" style="justify-self:start" data-ae-open="diet">${L("سجّل عرض أو أثر جانبي","Log a side effect")}</button></div>
+     <div class="p-card"><h3 class="q">${L("شي صعّب عليك يومك؟","Did anything make today harder?")} <span>${L("اختياري","optional")}</span></h3>
+       <div class="checks">${BARRIERS.map(([k,a,e]) => `<label><input type="checkbox" name="bar" value="${k}" ${saved && (saved.bar||[]).includes(k) ? "checked" : ""}>${L(a,e)}</label>`).join("")}</div>
+       <input class="ph-in" id="bar-text" aria-label="${L("شي ثاني","Something else")}" placeholder="${L("شي ثاني؟ اكتبه هنا (اختياري)","Anything else? Write it here (optional)")}" value="${esc(saved && saved.barText || "")}">
+       <p class="sub" style="margin:0">${L("يساعد الصيدلاني يفهم ظروفك ويتفق وياك على خطة واقعية. ما يحسب عليك.","Helps your pharmacist understand your day and agree a realistic plan with you. It is never held against you.")}</p></div>
      <div class="p-err" id="sum-err" role="alert"></div>
      <button type="button" class="ph-btn big" data-save-summary>${saved ? L("تحديث الملخّص","Update summary") : L("حفظ الملخّص","Save summary")}</button>
      ${saved ? `<p class="sub" style="margin:0;text-align:center">${L("حُفظ الساعة","Saved at")} ${hm(saved.at)}</p>` : ""}`;
@@ -1111,13 +1147,37 @@ function pMeds(){
   return `${noteBanner("meds")}<h1 class="p-h1">${L("أدويتي","My medicines")}<small>${L("الصيدلاني يراجعها ويأكدها. سجّل جرعة اليوم إذا تحب.","Your pharmacist checks them. Record today's dose if you like.")}</small></h1>${medsBlock(true)}<div class="ph-warn">${L("لا تغيّر جرعة أي دواء أو توقفه بدون استشارة طبيبك.","Do not change or stop any medicine without your doctor's advice.")}</div>`;
 }
 function pSymptom(){
-  return `<h1 class="p-h1">${L("الإبلاغ عن عرض","Report a symptom")}<small>${L("بأي وقت، بدون شرط تسجيل أكل. نسجّل اللي تحس بيه بدون افتراض السبب.","Any time, no meal log needed. We record what you feel without assuming the cause.")}</small></h1>
-   <div class="p-card"><div class="checks">${SYMS.map(([k,a,e]) => `<label><input type="checkbox" name="sym" value="${k}">${L(a,e)}</label>`).join("")}</div>
-     <textarea id="sym-text" aria-label="${L("تفاصيل","Details")}" placeholder="${L("تفاصيل (اختياري): من متى؟ شكد شديد؟","Details (optional): since when? how severe?")}"></textarea>
-     <div class="p-err" id="sym-err" role="alert"></div>
-     <button type="button" class="ph-btn" data-send-symptom>${L("إرسال البلاغ","Send report")}</button></div>
-   <div class="ph-warn">${L("إذا الأعراض شديدة (ألم صدر، ضيق نفس شديد، إغماء) اطلب الإسعاف فوراً.","If symptoms are severe (chest pain, severe breathlessness, fainting), call emergency services now.")}</div>
-   ${D.symptoms.length ? `<div class="p-card"><h3>${L("بلاغاتك السابقة","Your earlier reports")}</h3>${D.symptoms.slice(0,5).map(x => `<div class="list-row"><span>${x.items.map(k => { const z = SYMS.find(y => y[0]===k); return L(z[1], z[2]); }).join(L("، ",", "))}</span><span class="sub">${hm(x.at)} · ${x.ack ? L("تمت المراجعة","Reviewed") : L("أُرسل","Sent")}</span></div>`).join("")}</div>` : ""}`;
+  const src = S.aeSrc || "unknown", srcs = [["diet", L("الدايت أو تغيير الأكل","The diet or eating changes")], ...D.meds.map(m => ["med:" + m.id, L("دواء: ","Medicine: ") + L(DRUGS[m.k].ba, DRUGS[m.k].b)]), ["unknown", L("ما أعرف","Not sure")]];
+  const byDay = {}; D.aes.forEach(x => { (byDay[dk(x.at)] = byDay[dk(x.at)] || []).push(x); });
+  const days = Object.keys(byDay).slice(0, 7);
+  return `<h1 class="p-h1">${L("الأعراض والآثار الجانبية","Side effects and symptoms")}<small>${L("سجّلها يومياً إذا تحب: من الدايت أو من دواء. نسجّلها كما تصفها بدون افتراض السبب.","Log them any day: from the diet or from a medicine. We record what you describe without assuming the cause.")}</small></h1>
+   <div class="p-card"><h3>${L("شنو حسّيت اليوم؟","What did you notice today?")}</h3>
+     <div class="checks">${AEFX.map(([k,a,e]) => `<label><input type="checkbox" name="aefx" value="${k}">${L(a,e)}</label>`).join("")}</div>
+     <label class="p-lbl">${L("شنو تتوقع السبب؟","What do you think it is from?")}<select class="ph-sel" id="ae-src">${srcs.map(([v,l]) => `<option value="${v}" ${v===src?"selected":""}>${l}</option>`).join("")}</select></label>
+     <div class="p-lbl">${L("الشدة","How bad")}${segBtns("aesev", AESEV, "mild")}</div>
+     <div class="p-lbl">${L("من متى؟","Since when?")}${segBtns("aestart", AESTART, "today")}</div>
+     ${D.meds.length ? `<div class="p-lbl">${L("إذا من دواء: شلون تاخذه الآن؟","If from a medicine: how are you taking it now?")}${segBtns("aetake", AETAKE, "yes")}</div>` : ""}
+     <textarea id="ae-text" aria-label="${L("تفاصيل","Details")}" placeholder="${L("تفاصيل (اختياري): متى يصير؟ شنو يخففه؟","Details (optional): when does it happen? what helps?")}"></textarea>
+     <div class="p-err" id="ae-err" role="alert"></div>
+     <button type="button" class="ph-btn" data-ae-send>${L("سجّل وأرسل للصيدلاني","Save and send to pharmacist")}</button>
+     <div class="sub">${L("لا توقف أي دواء أو تغيّر جرعته بدون استشارة.","Do not stop a medicine or change its dose without advice.")}</div></div>
+   <div class="ph-warn">${L("إذا الأعراض شديدة (ألم صدر، ضيق نفس شديد، إغماء، تقيؤ مستمر) اطلب رعاية طبية فوراً.","If symptoms are severe (chest pain, severe breathlessness, fainting, persistent vomiting), get medical care now.")}</div>
+   ${days.length ? `<div class="p-card"><h3>${L("سجلّك","Your log")}</h3>${days.map(d => `<div><b style="font-size:12.5px">${new Date(byDay[d][0].at).toLocaleDateString(lang()==="en" ? "en-GB" : "ar-IQ", {weekday:"long", day:"numeric", month:"short"})}</b>${byDay[d].map(x => `<div class="list-row"><span>${x.fx.map(k => fxName(k)).join(L("، ",", "))} <span class="sub">· ${srcName(x.src)} · ${(z => L(z[1], z[2]))(AESEV.find(y => y[0]===x.sev))}</span></span><span class="sub">${hm(x.at)} · ${x.ack ? L("تمت المراجعة","reviewed") : L("أُرسل","sent")}</span></div>`).join("")}</div>`).join("")}</div>` : ""}`;
+}
+function pLabs(){
+  const t = labOf(S.labTest || "ldl");
+  return `<h1 class="p-h1">${L("تحاليلي","My lab results")}<small>${L("اكتب نتائج تحاليلك إذا عندك. تبقى «مُدخلة من المريض» لحين ما يتحقق منها الصيدلاني.","Enter any lab results you have. They stay 'self-reported' until the pharmacist verifies them.")}</small></h1>
+   <div class="p-card"><h3>${L("إضافة نتيجة","Add a result")}</h3>
+     <label class="p-lbl">${L("التحليل","Test")}<select class="ph-sel" id="lab-test">${LABS.map(([k,a,e]) => `<option value="${k}" ${k===t[0]?"selected":""}>${L(a,e)}</option>`).join("")}</select></label>
+     ${t[0] === "other" ? `<label class="p-lbl">${L("اسم التحليل","Test name")}<input class="ph-in" id="lab-name" placeholder="${L("مثال: كرياتينين","e.g. creatinine")}"></label>` : ""}
+     <div class="ph-row"><label class="p-lbl">${L("النتيجة","Result")}<input class="ph-in" id="lab-val" type="number" step="any" inputmode="decimal"></label>
+       <label class="p-lbl">${L("الوحدة","Unit")}${t[0] === "other" ? `<input class="ph-in" id="lab-unit-x" placeholder="${L("الوحدة","unit")}">` : `<select class="ph-sel" id="lab-unit">${t[3].map(u => `<option>${u}</option>`).join("")}</select>`}</label></div>
+     <label class="p-lbl">${L("تاريخ التحليل","Test date")}<input class="ph-in" id="lab-date" type="date" value="${new Date().toISOString().slice(0,10)}"></label>
+     <label class="p-lbl">${L("صورة ورقة التحليل (اختياري)","Photo of the lab report (optional)")}<input id="lab-photo" type="file" accept="image/*" style="font-size:11px;max-width:100%"></label>
+     <div class="p-err" id="lab-err" role="alert"></div>
+     <button type="button" class="ph-btn" data-lab-add>${L("حفظ النتيجة","Save result")}</button>
+     <p class="sub" style="margin:0">${L("التطبيق ما يفسّر النتائج. الصيدلاني يراجعها وياك.","The app does not interpret results. Your pharmacist reviews them with you.")}</p></div>
+   ${D.labs.length ? `<div class="p-card"><h3>${L("نتائجك","Your results")}</h3>${D.labs.map(x => `<div class="list-row"><span>${x.name || L(labOf(x.test)[1], labOf(x.test)[2])} <span class="sub">${x.date ? new Date(x.date).toLocaleDateString(lang()==="en" ? "en-GB" : "ar-IQ") : ""}</span></span><span><b dir="ltr">${x.val} ${x.unit}</b> <span class="pc ${x.ver ? "ok" : "wait"}">${x.ver ? L("متحقق منها","verified") : L("مُدخلة منك","self-reported")}</span> <button type="button" class="ph-btn ghost sm" data-lab-del="${x.id}">${L("حذف","Delete")}</button></span></div>`).join("")}</div>` : ""}`;
 }
 function pNotes(){
   return `<h1 class="p-h1">${L("الإشعارات","Notifications")}<small>${L("رسائل فريق الرعاية","Messages from your care team")}</small></h1>
@@ -1141,7 +1201,7 @@ function pProfile(){
      <h3>${L("التاريخ المرضي","Past medical history")}</h3><div class="sub">${esc(p.pmh || L("لا يوجد","None"))}</div>
      <h3>${L("نقص معروف","Known deficiency")}</h3><div class="sub">${L("الحديد","Iron")}: ${def(p.iron)} · ${L("فيتامين د","Vitamin D")}: ${def(p.vitd)}</div>
      <h3>${L("العمليات السابقة","Past operations")}</h3><div class="chips-row">${ps.length ? ps.map(x => `<span class="pc">${esc(x)}</span>`).join("") : `<span class="sub">${L("لا يوجد","None")}</span>`}</div></div>
-   <button type="button" class="ph-btn ghost" data-pgo="symptom">${L("بلّغ عن عرض","Report a symptom")}</button>
+   <div class="ph-row"><button type="button" class="ph-btn ghost" data-pgo="symptom">${L("أعراض أو آثار جانبية","Side effects")}</button><button type="button" class="ph-btn ghost" data-pgo="labs">${L("تحاليلي","My lab results")} (${N(D.labs.length)})</button></div>
    <div class="ph-row"><button type="button" class="ph-btn ghost" data-edit-profile>${L("تعديل البيانات","Edit details")}</button>
      ${S.confirmReset ? `<button type="button" class="ph-btn" style="background:var(--emer)" data-reset-yes>${L("تأكيد الحذف","Confirm delete")}</button>` : `<button type="button" class="ph-btn ghost" data-reset>${L("حذف الحساب التجريبي","Delete demo account")}</button>`}</div>`;
 }
@@ -1184,7 +1244,7 @@ function qRow(q, compact){
   </button>`;
 }
 
-const FCOL = {food:"var(--ochre)",activity:"var(--glaze)",med:"var(--lapis)",weight:"var(--prio)",note:"var(--gate)",target:"var(--rout)",profile:"var(--ink-3)"};
+const FCOL = {lab:"var(--lapis)",barrier:"var(--emer)",summary:"var(--glaze)",food:"var(--ochre)",activity:"var(--glaze)",med:"var(--lapis)",weight:"var(--prio)",note:"var(--gate)",target:"var(--rout)",profile:"var(--ink-3)"};
 const feedList = n => D.feed.length ? `<ul class="feed">${D.feed.slice(0, n).map(f => `<li><time>${hm(f.at)}</time><i style="background:${FCOL[f.type] || "var(--ink-3)"}"></i><span>${esc(f.text)} <span class="note">· ${agoEn(f.at)}</span></span></li>`).join("")}</ul>` : `<p class="note" style="margin:0">No entries yet.</p>`;
 function vOverview(){
   const urgent = QUEUE.filter(q=>!S.done[q.id]).sort((a,b)=>["emer","prio","gate","rout"].indexOf(a.lv)-["emer","prio","gate","rout"].indexOf(b.lv)).slice(0,4);
@@ -1376,10 +1436,17 @@ function demoDetail(){
       <div><div class="eyebrow">Evening reminder</div>${D.settings.remind ? "On at " + D.settings.remindAt : "Off (manual logging only)"}</div>
       <div><div class="eyebrow">Weekly self-entered weight</div>${weeks.map(([k,v]) => `<div class="list-row" style="font-size:12.5px"><span>${k}</span><span class="${v === "No entry" ? "note" : ""}">${v}</span></div>`).join("")}</div>
       <p class="note" style="margin:0">Self-entered weights stay separate from standardised study measurements. A missing week is "No entry", not non-adherence.</p>
+      <div><div class="eyebrow">Daily-life barriers, last 7 days</div>${(() => { const cnt = {}, notes = []; for (let i = 0; i < 7; i++){ const sm = D.summaries[dk(Date.now() - i*DAY)]; if (!sm) continue; (sm.bar || []).forEach(k => cnt[k] = (cnt[k] || 0) + 1); if (sm.barText) notes.push(sm.barText); }
+        const ks = Object.keys(cnt).sort((a,b) => cnt[b] - cnt[a]);
+        return ks.length || notes.length ? ks.map(k => `<div class="list-row" style="font-size:12.5px"><span>${BARRIERS.find(z => z[0]===k)[2]}</span><span>${cnt[k]} day${cnt[k] > 1 ? "s" : ""}</span></div>`).join("") + notes.slice(0,3).map(t => `<div class="note" dir="auto">"${esc(t.slice(0,80))}"</div>`).join("") : `<span class="note">None reported</span>`; })()}</div>
     </div></section>
     <section class="panel"><div class="panel-h"><h2>Medicines and symptoms</h2><a href="#meds" class="note">Medicines →</a></div><div class="panel-b" style="display:grid;gap:8px;font-size:13px">
       <div><div class="eyebrow">Today's doses</div>${D.meds.length ? D.meds.map(m => { const dt = D.doses.find(x => x.med === m.id && x.day === today), r = dt && dt.reason ? REASONS.find(z => z[0]===dt.reason)[2] : ""; return `<div class="list-row" style="font-size:12.5px"><span>${DRUGS[m.k].b} ${m.dose} <span class="src ${m.ver?"v":""}">${m.ver?"verified":"self-reported"}</span></span><span>${dt ? {taken:"Taken", missed:"Missed", unknown:"Not sure"}[dt.status] + (r ? " · " + r : "") : `<span class="note">No entry</span>`}</span></div>`; }).join("") : "No medicines"}</div>
-      <div><div class="eyebrow">Symptom reports (test queue)</div>${D.symptoms.length ? D.symptoms.slice(0,5).map(x => `<div class="list-row" style="font-size:12.5px"><span>${x.items.map(k => SYMS.find(z => z[0]===k)[2]).join(", ")}${x.text ? ` <span class="note" dir="auto">"${esc(x.text.slice(0,60))}"</span>` : ""}</span><span class="note">${hm(x.at)} · ${x.ack ? "reviewed" : "open"}</span></div>`).join("") : "None"}</div>
+      <div><div class="eyebrow">Side effects and symptoms (patient's suspected source)</div>${D.aes.length ? D.aes.slice(0,8).map(x => `<div class="list-row" style="font-size:12.5px;align-items:flex-start"><span>${x.fx.map(k => fxName(k, true)).join(", ")} · <span style="${x.sev==="severe"?"color:var(--emer);font-weight:600":""}">${x.sev}</span> · <b>${srcName(x.src, true)}</b>${x.taking ? " · " + AETAKE.find(z => z[0]===x.taking)[2].toLowerCase() : ""}${x.text ? ` <span class="note" dir="auto">"${esc(x.text.slice(0,60))}"</span>` : ""}</span><span class="note">${new Date(x.at).toLocaleDateString("en-GB",{day:"numeric",month:"short"})} ${hm(x.at)} · ${x.ack ? "reviewed" : "open"}</span></div>`).join("") : "None"}</div>
+    </div></section>
+    <section class="panel"><div class="panel-h"><h2>Lab results</h2><span class="note">self-reported until verified</span></div><div class="panel-b" style="display:grid;gap:4px;font-size:13px">
+      ${D.labs.length ? D.labs.map(x => `<div class="list-row" style="font-size:12.5px"><span><b>${x.name || labOf(x.test)[2]}</b> ${x.val} ${x.unit} <span class="note">${x.date || ""}</span>${x.photo ? ` <span class="src">report photo</span>` : ""}</span><span>${x.ver ? `<span class="src v">verified</span>` : `<span class="src">self-reported</span> <button type="button" class="btn" style="padding:3px 10px;font-size:12px" data-lab-verify="${x.id}">Verify</button>`}</span></div>`).join("") : `<span class="note">None entered</span>`}
+      <p class="note" style="margin:0">No automatic interpretation. Verify against the report before using a value clinically or for research.</p>
     </div></section>
     <section class="panel"><div class="panel-h"><h2>Activity feed</h2><span class="note">every entry, newest first</span></div><div class="panel-b">${feedList(20)}</div></section>
    </div></div></div>`;
@@ -1765,9 +1832,11 @@ document.addEventListener("click", e => {
     returnCheck(); const rt = toastMsg; toastMsg = "";
     if (ak && !skip){ const a = ACTS[ak], x = {id:nid(), at:Date.now(), a:ak, min:mins, kcal:kcalMin(a.met, curW()) * mins}; D.acts.push(x); logFeed("activity", `${a.en} for ${mins} min (≈${Math.round(x.kcal)} kcal)`); }
     const t = nutr(todayFood()), d0 = dk(Date.now());
-    D.summaries[d0] = {at:Date.now(), skipAct: skip};
+    const bar = [...document.querySelectorAll('input[name="bar"]:checked')].map(x => x.value), barText = (($("#bar-text") || {}).value || "").trim();
+    D.summaries[d0] = {at:Date.now(), skipAct: skip, bar, barText};
+    if (bar.length || barText) logFeed("barrier", `Daily-life barriers: ${bar.map(k => BARRIERS.find(z => z[0]===k)[2].toLowerCase()).join(", ")}${barText ? (bar.length ? "; " : "") + '"' + barText.slice(0,80) + '"' : ""}`);
     logFeed("summary", `Saved daily summary: ${t.n} food item${t.n === 1 ? "" : "s"}, ${t.n ? Math.round(t.kcal) + (t.complete ? "" : "+") + " kcal" + (t.complete ? "" : " (incomplete estimate)") : "no food entered"}${skip ? ", activity skipped" : ""}`); save();
-    toastMsg = rt || L("تم حفظ الملخّص. شكراً!","Summary saved. Thank you!"); S.noKeep = true; render(); showToast(); return; }
+    toastMsg = rt || (bar.includes("sideeff") ? L("تم الحفظ. تكدر تبلّغ عن الأثر الجانبي من صفحة الأدوية.","Saved. You can report the side effect on the Medicines page.") : L("تم حفظ الملخّص. شكراً!","Summary saved. Thank you!")); S.noKeep = true; render(); showToast(); return; }
   const ap = T.closest("[data-apick]"); if (ap){ S.actPick = ap.dataset.apick; render(); return; }
   const mn = T.closest("[data-min]"); if (mn){ S.min = +mn.dataset.min; S.drop = ["act-min"]; render(); return; }
   if (T.closest("[data-add-activity]")){ const a = ACTS[S.actPick], m = Math.round(+(($("#act-min") || {}).value) || S.min);
@@ -1784,16 +1853,28 @@ document.addEventListener("click", e => {
     logFeed("weight", `Weekly weight ${kg} kg (${dlt >= 0 ? "+" : "−"}${Math.abs(dlt).toFixed(1)} kg since last entry)`); save();
     toastMsg = L("شكراً على تسجيل وزنك.","Thanks for logging your weight."); S.drop = ["p-wt"]; render(); showToast(); return; }
   const rd = T.closest("[data-read]"); if (rd){ const n = D.notes.find(x => x.id === +rd.dataset.read); if (n && !n.read){ n.read = true; logFeed("note", "Patient read a notification"); save(); } render(); return; }
-  if (T.closest("[data-send-symptom]")){ const items = [...document.querySelectorAll('input[name="sym"]:checked')].map(x => x.value), txt = (($("#sym-text") || {}).value || "").trim();
-    if (!items.length && !txt){ $("#sym-err").textContent = L("اختر عرض واحد على الأقل أو اكتب التفاصيل.","Choose at least one symptom or write details."); return; }
-    D.symptoms.unshift({id:nid(), at:Date.now(), items: items.length ? items : ["other"], text:txt, ack:false});
-    logFeed("note", `Symptom report: ${(items.length ? items : ["other"]).map(k => SYMS.find(z => z[0]===k)[2].toLowerCase()).join(", ")}`); save(); syncQueue();
-    toastMsg = L("وصل بلاغك لفريق الرعاية (قائمة اختبار).","Your report reached the care team (test queue)."); S.noKeep = true; render(); showToast(); return; }
   const ds = T.closest("[data-dose]");
   if (ds){ const [mid, st] = ds.dataset.dose.split(":"), day = dk(Date.now()); let x = D.doses.find(y => y.med === +mid && y.day === day);
     if (!x){ x = {id:nid(), med:+mid, day, at:Date.now()}; D.doses.push(x); }
     x.status = st; x.at = Date.now(); if (st !== "missed") x.reason = null;
     const m = D.meds.find(y => y.id === +mid); logFeed("med", `Dose recorded: ${DRUGS[m.k].b} ${ {taken:"taken", missed:"missed", unknown:"not sure"}[st] }`); save(); syncQueue(); render(); return; }
+  const aeo = T.closest("[data-ae-open]"); if (aeo){ S.aeSrc = aeo.dataset.aeOpen; S.pPage = "symptom"; S.noKeep = true; render(); window.scrollTo(0,0); return; }
+  if (T.closest("[data-ae-send]")){ const fx = [...document.querySelectorAll('input[name="aefx"]:checked')].map(x => x.value), text = (($("#ae-text") || {}).value || "").trim(), src = ($("#ae-src") || {}).value || "unknown";
+    if (!fx.length && !text){ $("#ae-err").textContent = L("اختر عرض واحد على الأقل أو اكتب التفاصيل.","Choose at least one symptom or write details."); return; }
+    const x = {id:nid(), at:Date.now(), src, fx: fx.length ? fx : ["other"], sev:segVal("aesev","mild"), start:segVal("aestart","today"), taking: src.startsWith("med:") ? segVal("aetake","yes") : null, text, ack:false};
+    D.aes.unshift(x);
+    logFeed("med", `Side effect logged: ${x.fx.map(k => fxName(k, true).toLowerCase()).join(", ")} (${x.sev}); suspected source: ${srcName(src, true)}${x.taking ? "; " + AETAKE.find(z => z[0]===x.taking)[2].toLowerCase() : ""}`); save(); syncQueue();
+    toastMsg = x.sev === "severe" ? L("وصل بلاغك. الأعراض شديدة: اطلب رعاية طبية فوراً ولا تنتظر الرد.","Saved. Severe symptoms: get medical care now; do not wait for a reply.") : L("تم التسجيل ووصل للصيدلاني.","Saved and sent to your pharmacist.");
+    S.noKeep = true; render(); showToast(); window.scrollTo(0,0); return; }
+  if (T.closest("[data-lab-add]")){ const test = $("#lab-test").value, v = $("#lab-val").value.trim(), er = $("#lab-err"), name = (($("#lab-name") || {}).value || "").trim(), unit = test === "other" ? (($("#lab-unit-x") || {}).value || "").trim() : $("#lab-unit").value, date = $("#lab-date").value, ph = $("#lab-photo");
+    if (v === "" || !isFinite(+v) || +v < 0){ er.textContent = L("اكتب النتيجة كرقم.","Enter the result as a number."); return; }
+    if (test === "other" && !name){ er.textContent = L("اكتب اسم التحليل.","Enter the test name."); return; }
+    if (date && new Date(date) > new Date()){ er.textContent = L("التاريخ ما يكون بالمستقبل.","The date cannot be in the future."); return; }
+    const x = {id:nid(), at:Date.now(), test, name: test === "other" ? name : "", val:+v, unit, date, photo: !!(ph && ph.files && ph.files.length), ver:false, ack:false};
+    D.labs.unshift(x); logFeed("lab", `Lab result entered: ${x.name || labOf(test)[2]} ${x.val} ${unit}${date ? " (" + date + ")" : ""}${x.photo ? ", report photo attached" : ""}`); save(); syncQueue();
+    toastMsg = L("تم حفظ النتيجة. الصيدلاني راح يراجعها.","Result saved. Your pharmacist will review it."); S.noKeep = true; render(); showToast(); return; }
+  const ldel = T.closest("[data-lab-del]"); if (ldel){ const id = +ldel.dataset.labDel, x = D.labs.find(y => y.id === id); D.labs = D.labs.filter(y => y.id !== id); if (x) logFeed("lab", `Lab result removed: ${x.name || labOf(x.test)[2]}`); save(); syncQueue(); render(); return; }
+  const lver = T.closest("[data-lab-verify]"); if (lver){ const x = D.labs.find(y => y.id === +lver.dataset.labVerify); if (x){ x.ver = true; sendNote("home", `تحقق الصيدلاني من نتيجة ${labOf(x.test)[1]}.`, `Pharmacist verified ${x.name || labOf(x.test)[2]} ${x.val} ${x.unit}`, "lab", `Your pharmacist verified your ${x.name || labOf(x.test)[2]} result.`); syncQueue(); } render(); return; }
   const dr = T.closest("[data-dreason]");
   if (dr){ const [mid, r] = dr.dataset.dreason.split(":"), x = D.doses.find(y => y.med === +mid && y.day === dk(Date.now()));
     if (x){ x.reason = r; const m = D.meds.find(y => y.id === +mid); logFeed("med", `Missed ${DRUGS[m.k].b}: ${REASONS.find(z => z[0]===r)[2].toLowerCase()}`); save(); syncQueue(); } render(); return; }
@@ -1843,7 +1924,7 @@ document.addEventListener("click", e => {
     addAudit(S.sel, `${a} by the care team${a === "Replied" ? ` · "${txt.trim().slice(0,80)}"` : ""}`);
     if (q && q.pid === DEMO){
       if (a === "Replied") sendNote("home", txt.trim(), "Care team replied from the queue");
-      else { const id = +String(q.id).slice(1), rec2 = q.id[0] === "s" ? D.symptoms.find(x => x.id === id) : q.id[0] === "d" ? D.doses.find(x => x.id === id) : null;
+      else { const id = +String(q.id).slice(1), rec2 = q.id[0] === "s" ? D.symptoms.find(x => x.id === id) : q.id[0] === "d" ? D.doses.find(x => x.id === id) : q.id[0] === "a" ? D.aes.find(x => x.id === id) : q.id[0] === "l" ? D.labs.find(x => x.id === id) : null;
         if (rec2){ rec2.ack = true; logFeed("note", `Care team: ${a.toLowerCase()} (${q.title})`); save(); } }
     }
     if (a !== "Replied") S.done[S.sel] = a; syncQueue(); render(); return; }
@@ -1864,6 +1945,7 @@ document.addEventListener("input", e => {
 });
 document.addEventListener("change", e => {
   const id = e.target.id;
+  if (id === "lab-test"){ S.labTest = e.target.value; S.drop = ["lab-unit","lab-unit-x"]; render(); return; }
   if (id === "set-remind" || id === "set-remind-at"){ D.settings.remind = $("#set-remind").checked; D.settings.remindAt = $("#set-remind-at").value;
     logFeed("profile", `Evening reminder ${D.settings.remind ? "on at " + D.settings.remindAt : "off"}`); save(); }
 });

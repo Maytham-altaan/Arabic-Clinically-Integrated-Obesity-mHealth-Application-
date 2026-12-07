@@ -21,7 +21,10 @@ Every visit starts with a choice: **Patient (المستخدم)** or **Supervisor
 - **Neutral colour cues:** green "Within goal" or amber "Above goal" only with a complete log and a supervisor-approved calorie budget; "Below goal" is neutral.
 - **Goals:** BMI is shown at onboarding; participants can continue without a goal or calorie budget. No automatic weight-loss target below BMI 25 (maintenance or care-team review instead). Patient-proposed goals and calorie budgets need supervisor approval.
 - **Weekly weight card** with neutral trend wording and "No entry" rather than "non-adherent"; one evening reminder at a chosen time with an off switch.
-- **Symptom report** at any time to a test queue; optional known iron / vitamin D deficiency with "Unknown".
+- **Daily side-effect and symptom log** (hair loss, headache, tiredness, nausea and more) with the patient's suspected source: the diet, a specific medicine, or not sure; severity, onset and how the medicine is being taken. Severe entries show urgent advice and go to the pharmacist as priority. No cause is assumed.
+- **Daily-life barriers** in the summary (work shift, social events, stress, sleep, cost of healthy food and others) for the pharmacist to discuss.
+- **Lab results entered by the patient** (lipid profile, vitamin D, iron, ferritin, haemoglobin, HbA1c, fasting glucose, B12, TSH or other) with unit, date and optional report photo; self-reported until the pharmacist verifies them; no automatic interpretation.
+- Optional known iron / vitamin D deficiency with "Unknown".
 - **Medicine doses:** taken, missed or not sure, with optional reasons; missed doses because of side effects go to the pharmacist; no entry is never treated as missed.
 - **Arabic/English switch** in the patient app that keeps unsaved input.
 - **Fixes:** weight-change flag names the interval; severe asymptomatic BP says to contact a professional now; research histogram now matches the ≥70% count; medicine rules list no longer clips on phones; BMI tool separates trial eligibility from the clinical goal.
